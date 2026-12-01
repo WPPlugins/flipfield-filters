@@ -1,0 +1,2096 @@
+/* ============================================================
+   Flipfield Filters – Admin UI
+   ============================================================ */
+
+/* One @font-face per weight/subset: these are static files, not a variable font. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/manrope-latin-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/manrope-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/manrope-latin-ext-500.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/manrope-latin-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/manrope-latin-ext-600.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/manrope-latin-600.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/manrope-latin-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/manrope-latin-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+body.plugin-flipfield-filters #wpwrap { background-color: var(--flipfield_filters-light); }
+/* .flipfield_filters-shell supplies its own left margin on our screens. */
+body.plugin-flipfield-filters #wpcontent { padding-left: 0; }
+
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  color: var(--flipfield_filters-text);
+  line-height: 1.5rem;
+}
+/* Not in the item previews, which show the front end's own sizes (frontend.css), the text size picked included; in :where(), so the
+   rules that size particular spans still outrank this one. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap :is(p, ul, li, button, code, span, input, label, select):where(:not(.flipfield_filters-items *)) {
+  font-size: 14px;
+}
+body.plugin-flipfield-filters .flipfield_filters-wrap :is(select, textarea, input:is([type="text"], [type="number"], [type="search"], [type="url"], [type="email"])) {
+  /* 6px: halfway between the two palette radii. */
+  border-radius: calc((var(--flipfield_filters-radius) + var(--flipfield_filters-radius-sm)) / 2);
+  /* A long option, or core's 25em text fields, would run past a narrow column. */
+  max-width: 100%;
+}
+
+/* ── Buttons: always these classes, never custom button styling ──────────
+   Scoped high enough to beat core's .wp-core-ui rules without !important; :where() keeps the
+   container out of the specificity so contextual variants (card buttons) still win on hover. */
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-primary,
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-primary:is(:hover, :focus, :active, :visited) {
+  border-radius: var(--flipfield_filters-radius-sm);
+  background-color: var(--flipfield_filters-alert);
+  border: 1px solid var(--flipfield_filters-alert);
+  color: var(--flipfield_filters-bg);
+  transition: border-color var(--flipfield_filters-transition), background var(--flipfield_filters-transition);
+  /* Height minus borders, so <input> text centres too. */
+  line-height: 38px;
+  height: 40px;
+  padding: 0 var(--flipfield_filters-space-10);
+  font-weight: 500;
+  box-shadow: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-primary:hover {
+  border-color: var(--flipfield_filters-light);
+}
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-secondary,
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-secondary:is(:hover, :focus, :active, :visited) {
+  border-radius: var(--flipfield_filters-radius-sm);
+  background-color: var(--flipfield_filters-bg);
+  border: 2px solid var(--flipfield_filters-alert);
+  color: var(--flipfield_filters-alert);
+  font-weight: bold;
+  line-height: 36px;
+  height: 40px;
+  padding: 0 var(--flipfield_filters-space-10);
+  box-shadow: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  transition: background-color var(--flipfield_filters-transition), border-color var(--flipfield_filters-transition);
+}
+body.plugin-flipfield-filters :where(.flipfield_filters-wrap) :is(a, button, input).button-secondary:hover {
+  background-color: var(--flipfield_filters-medium);
+  border-color: var(--flipfield_filters-medium);
+}
+.flipfield_filters-btn-settings svg {
+  width: 16px;
+  height: 16px;
+}
+
+a.flipfield_filters-buy {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-link);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-link);
+  color: var(--flipfield_filters-bg);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  transition: var(--flipfield_filters-transition);
+}
+a.flipfield_filters-buy:hover {
+  border-color: var(--flipfield_filters-bg);
+  color: var(--flipfield_filters-medium);
+}
+
+/* ── Page shell: header + body (+ optional footer) in one box ─────────── */
+.flipfield_filters-shell {
+  max-width: 1400px;
+  margin: var(--flipfield_filters-gap);
+  background: color-mix(in srgb, var(--flipfield_filters-text) 6%, var(--flipfield_filters-bg));
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  box-shadow: var(--flipfield_filters-shadow-sm);
+  /* Clip, not hidden: hidden would make a scroll box, and the Items tab's preview could no longer stick. */
+  overflow: clip;
+}
+.flipfield_filters-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-gap);
+  padding: var(--flipfield_filters-space-18) var(--flipfield_filters-gap);
+  background: var(--flipfield_filters-bg);
+  border-bottom: 1px solid var(--flipfield_filters-medium);
+}
+.flipfield_filters-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  min-width: 0;
+}
+/* Core pads every .wrap h1; this exact prefix is needed to outrank it. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap h1.flipfield_filters-shell__brand {
+  padding: 0;
+  margin: 0;
+}
+.flipfield_filters-shell__brand svg {
+  width: 45px;
+  flex-shrink: 0;
+}
+.flipfield_filters-icon__bg { fill: var(--flipfield_filters-bg); }
+.flipfield_filters-icon__text { fill: var(--flipfield_filters-text); }
+.flipfield_filters-icon__link { fill: var(--flipfield_filters-link); }
+.flipfield_filters-icon__alert { fill: var(--flipfield_filters-alert); }
+
+.flipfield_filters-title__plugin {
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-title__page {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--flipfield_filters-text);
+}
+.flipfield_filters-shell__header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-12);
+}
+.flipfield_filters-shell__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-gap);
+  padding: var(--flipfield_filters-gap);
+}
+/* Left-hand child always present, so the Save button stays flush right. */
+.flipfield_filters-shell__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-16);
+  min-height: 40px;
+  padding: var(--flipfield_filters-gap);
+  background: var(--flipfield_filters-bg);
+  border-top: 1px solid var(--flipfield_filters-medium);
+}
+/* Only the tab bar and the one visible section are laid out; they sit flush. */
+.flipfield_filters-tabbed-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Tabs: segmented-control pill bar (see tabs.js) ───────────────────── */
+.flipfield_filters-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: var(--flipfield_filters-space-2);
+  padding: var(--flipfield_filters-space-6);
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-bottom: none;
+  border-radius: var(--flipfield_filters-radius);
+}
+.flipfield_filters-tabs__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  padding: var(--flipfield_filters-space-8) var(--flipfield_filters-space-18);
+  background: none;
+  border: none;
+  border-radius: var(--flipfield_filters-radius-sm);
+  color: var(--flipfield_filters-text);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--flipfield_filters-transition), box-shadow var(--flipfield_filters-transition);
+}
+.flipfield_filters-tabs__item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+/* Divider between adjacent inactive tabs; .is-row-start is kept by tabs.js since flex-wrap can start a new line. */
+.flipfield_filters-tabs__item:not(.is-active) + .flipfield_filters-tabs__item:not(.is-active):not(.is-row-start)::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--flipfield_filters-medium);
+}
+.flipfield_filters-tabs__item:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--flipfield_filters-text) 6%, transparent);
+}
+.flipfield_filters-tabs__item.is-active {
+  background: var(--flipfield_filters-bg);
+  box-shadow: var(--flipfield_filters-shadow-sm);
+  color: var(--flipfield_filters-link);
+}
+
+/* ── Sections and fields ──────────────────────────────────────────────── */
+.flipfield_filters-section {
+  background: var(--flipfield_filters-bg);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  padding: var(--flipfield_filters-gap);
+}
+.flipfield_filters-tabbed-form .flipfield_filters-section {
+  border-top-left-radius: 0;
+}
+/* tabs.js loads in the footer: until it picks the tab (possibly from the URL hash), no section is shown. */
+.js .flipfield_filters-tabbed-form:not(.is-ready) > .flipfield_filters-section[data-tab] {
+  display: none;
+}
+.flipfield_filters-section h2 {
+  font-size: 24px;
+  line-height: 1.7rem;
+  font-weight: initial;
+  color: var(--flipfield_filters-text);
+}
+.flipfield_filters-section-title {
+  margin-top: 0;
+  margin-bottom: var(--flipfield_filters-gap);
+  padding-bottom: var(--flipfield_filters-space-6);
+  border-bottom: 1px solid var(--flipfield_filters-medium);
+}
+.flipfield_filters-field {
+  margin-bottom: var(--flipfield_filters-space-24);
+}
+.flipfield_filters-field:last-child {
+  margin-bottom: 0;
+}
+/* Sections of settings set well apart, under their headings. Margins collapse: this one sets the gap on its own. */
+.flipfield_filters-field + .flipfield_filters-field {
+  margin-top: calc(var(--flipfield_filters-space-24) * 2);
+}
+/* Filters tab: the bar's settings in a column, the preview beside them (filters-preview.js); stacked when narrow. */
+.flipfield_filters-filters-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: calc(var(--flipfield_filters-space-24) * 2);
+  align-items: start;
+}
+.flipfield_filters-fields-stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--flipfield_filters-space-24) * 2);
+  min-width: 0;
+}
+.flipfield_filters-fields-stack > .flipfield_filters-field {
+  margin: 0;
+}
+/* Each setting's title close to what it sets, the settings well apart: read as groups. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-fields-stack .flipfield_filters-field__label {
+  margin-bottom: var(--flipfield_filters-space-8);
+}
+.flipfield_filters-fields-stack > .flipfield_filters-field > .flipfield_filters-toggle-field {
+  margin-top: 0;
+}
+.flipfield_filters-filters-head + .flipfield_filters-field {
+  margin-top: calc(var(--flipfield_filters-space-24) * 2);
+}
+@media (max-width: 1100px) {
+  .flipfield_filters-filters-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* An extension's controls on the left, the caption on the right. */
+.flipfield_filters-filters-preview__head {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  margin-bottom: var(--flipfield_filters-space-10);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-filters-preview__head .flipfield_filters-layout-preview__caption {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+/* The page drawn at twice the box's width, then shrunk by half: it lays itself out as on a desktop. */
+.flipfield_filters-filters-preview__box {
+  position: relative;
+  min-height: calc(var(--flipfield_filters-space-24) * 6);
+  overflow: hidden;
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  background: var(--flipfield_filters-bg);
+}
+.flipfield_filters-filters-preview__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.flipfield_filters-filters-preview__frame.is-shown {
+  opacity: 1;
+}
+/* Zoomed in, the page is larger than the box: a hand moves it about. */
+.flipfield_filters-filters-preview__box.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.flipfield_filters-filters-preview__box.is-panning {
+  cursor: grabbing;
+}
+.flipfield_filters-filters-preview__zoom {
+  display: flex;
+  gap: var(--flipfield_filters-space-4);
+}
+/* Magnifiers, no box: the glass in the light accent, its sign in the text colour. */
+.flipfield_filters-wrap .flipfield_filters-zoom-btn {
+  display: inline-flex;
+  padding: var(--flipfield_filters-space-2);
+  border: 0;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.flipfield_filters-zoom-icon__ring {
+  fill: var(--flipfield_filters-medium);
+  transition: fill var(--flipfield_filters-transition);
+}
+.flipfield_filters-zoom-icon__sign {
+  fill: var(--flipfield_filters-text);
+}
+.flipfield_filters-wrap .flipfield_filters-zoom-btn:is(:hover, :focus-visible):not(:disabled) .flipfield_filters-zoom-icon__ring {
+  fill: var(--flipfield_filters-link);
+}
+.flipfield_filters-wrap .flipfield_filters-zoom-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+/* Settings two by two, one per line once a column would be too narrow for them. */
+.flipfield_filters-fields-grid {
+  display: grid;
+  /* Capped at 100%: on a phone the card is narrower than one 260px column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, calc((100% - var(--flipfield_filters-space-24) * 2) / 2))), 1fr));
+  gap: calc(var(--flipfield_filters-space-24) * 2);
+  align-items: start;
+}
+.flipfield_filters-fields-grid > .flipfield_filters-field {
+  margin: 0;
+}
+:is(.flipfield_filters-fields-grid, .button) + .flipfield_filters-fields-grid,
+.flipfield_filters-fields-grid + .flipfield_filters-field {
+  margin-top: calc(var(--flipfield_filters-space-24) * 2);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-field__label {
+  display: block;
+  margin-bottom: var(--flipfield_filters-space-14);
+  font-size: var(--flipfield_filters-font-19);
+  font-weight: 700;
+  color: var(--flipfield_filters-text);
+}
+.flipfield_filters-wrap .flipfield_filters-section p.description {
+  margin: 0 0 var(--flipfield_filters-space-8);
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-wrap .flipfield_filters-section input[type="number"] {
+  width: 100px;
+}
+.flipfield_filters-inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-10);
+}
+.flipfield_filters-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  font-weight: 600;
+}
+/* Large, link-coloured boxes, easier to hit than core's. */
+.flipfield_filters-wrap input[type="checkbox"] {
+  width: 25px;
+  height: 25px;
+  margin: 0;
+}
+.flipfield_filters-wrap input[type="checkbox"]:checked {
+  background: var(--flipfield_filters-link);
+}
+.flipfield_filters-wrap input[type="checkbox"]:checked::before {
+  width: 29px;
+}
+/* ── Small toggle switch ──────────────────────────────────────────────── */
+.flipfield_filters-toggle-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  color: var(--flipfield_filters-text);
+  cursor: pointer;
+}
+/* Under a setting's title: a little apart from it (not the ones set in a line beside other fields). */
+:is(.flipfield_filters-field, .flipfield_filters-tile-row) > .flipfield_filters-toggle-field {
+  margin-top: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-toggle {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 18px;
+}
+/* Beats the plugin-wide checkbox sizing: the hidden input must cover the whole switch to catch clicks. */
+.flipfield_filters-wrap input[type="checkbox"].flipfield_filters-toggle__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.flipfield_filters-toggle__track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(45deg, var(--flipfield_filters-medium), var(--flipfield_filters-link) 80%);
+}
+/* Off: neutral text colour, or a faded track would still read as "on". */
+.flipfield_filters-toggle__input:not(:checked) ~ .flipfield_filters-toggle__track {
+  background: linear-gradient(45deg, var(--flipfield_filters-medium), var(--flipfield_filters-text) 80%);
+}
+.flipfield_filters-toggle__input:focus-visible ~ .flipfield_filters-toggle__track {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+.flipfield_filters-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--flipfield_filters-bg);
+  box-shadow: var(--flipfield_filters-shadow-sm);
+  transition: transform var(--flipfield_filters-transition);
+}
+.flipfield_filters-toggle__input:checked ~ .flipfield_filters-toggle__thumb {
+  transform: translateX(14px);
+}
+/* A box shown only for some settings (e.g. the image fallback): its display would beat [hidden]. */
+.flipfield_filters-checkbox[hidden] {
+  display: none;
+}
+.flipfield_filters-checkbox--spaced {
+  margin-bottom: var(--flipfield_filters-space-14);
+}
+.flipfield_filters-checklist-actions {
+  display: flex;
+  gap: var(--flipfield_filters-space-8);
+  margin-bottom: var(--flipfield_filters-space-10);
+}
+/* Small outlined button. :is(.button, .button-link) matches core's own class pairs, which would win otherwise. */
+.flipfield_filters-btn-outline-sm:is(.button, .button-link),
+.flipfield_filters-btn-outline-sm:is(.button, .button-link):is(:focus, :active, :visited) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: var(--flipfield_filters-space-2) var(--flipfield_filters-space-6);
+  border: 1px solid var(--flipfield_filters-alert);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: transparent;
+  color: var(--flipfield_filters-alert);
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 0;
+  text-decoration: none;
+  transition: var(--flipfield_filters-transition);
+  /* Core's .button-link:focus ring; replaced by the same-colour one below. */
+  box-shadow: none;
+  outline: none;
+}
+.flipfield_filters-btn-outline-sm:is(.button, .button-link):hover {
+  border-color: var(--flipfield_filters-link);
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-btn-outline-sm:is(.button, .button-link):focus-visible {
+  box-shadow: 0 0 0 1.5px var(--flipfield_filters-alert);
+}
+.flipfield_filters-checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--flipfield_filters-space-8) var(--flipfield_filters-space-16);
+}
+.flipfield_filters-checkbox-list .flipfield_filters-checkbox {
+  font-weight: 400;
+}
+
+/* ── Content tab: the four basics in a row, then boxed groups ─────────── */
+.flipfield_filters-content-head {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(240px, 1.6fr) minmax(120px, .6fr) minmax(180px, 1fr);
+  gap: var(--flipfield_filters-space-24);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .flipfield_filters-content-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The creation screen: the name and the content type alone. */
+.flipfield_filters-content-head.flipfield_filters-content-head--new {
+  grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.3fr);
+  max-width: 820px;
+}
+@media (max-width: 600px) {
+  .flipfield_filters-content-head { grid-template-columns: minmax(0, 1fr); }
+}
+.flipfield_filters-content-head > .flipfield_filters-field {
+  min-width: 0;
+  margin: 0;
+}
+.flipfield_filters-content-head :is(input[type="text"], select) {
+  width: 100%;
+  max-width: none;
+}
+/* Under the field here: the label alone says what to fill in. */
+.flipfield_filters-wrap .flipfield_filters-content-head p.description {
+  margin: var(--flipfield_filters-space-6) 0 0;
+  font-size: var(--flipfield_filters-font-12);
+}
+/* A group of settings set apart, as the filter rows are; its own spacing, not the fields' wide one. */
+.flipfield_filters-field.flipfield_filters-content-box {
+  margin: var(--flipfield_filters-gap) 0 0;
+  padding: var(--flipfield_filters-space-16);
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+}
+.flipfield_filters-content-head + .flipfield_filters-field.flipfield_filters-content-box {
+  margin-top: var(--flipfield_filters-space-24);
+}
+.flipfield_filters-content-box__switch + .flipfield_filters-content-box__switch {
+  margin-top: var(--flipfield_filters-space-10);
+}
+.flipfield_filters-content-box__switch .flipfield_filters-toggle-field {
+  font-weight: 600;
+}
+.flipfield_filters-wrap .flipfield_filters-content-box__switch p.description {
+  margin: var(--flipfield_filters-space-4) 0 0 calc(32px + var(--flipfield_filters-space-8));
+}
+.flipfield_filters-content-box a[target="_blank"] {
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-order-default {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6) var(--flipfield_filters-space-12);
+}
+.flipfield_filters-order-default label {
+  font-weight: 600;
+}
+.flipfield_filters-wrap .flipfield_filters-order-default p.description {
+  flex-basis: 100%;
+  margin: 0;
+}
+.flipfield_filters-order-offered,
+.flipfield_filters-tile-group__title {
+  margin-top: var(--flipfield_filters-space-16);
+  padding-top: var(--flipfield_filters-space-16);
+  border-top: 1px solid var(--flipfield_filters-medium);
+}
+.flipfield_filters-order-offered__title,
+.flipfield_filters-tile-group__title {
+  display: block;
+  margin-bottom: var(--flipfield_filters-space-4);
+  color: var(--flipfield_filters-text);
+  font-weight: 600;
+}
+/* Items tab, "Size, picture and buttons": a group's settings under its title, which stands out from the settings'
+   own names; the first title right under the field's. */
+.flipfield_filters-tile-group__title {
+  margin-bottom: var(--flipfield_filters-space-12);
+}
+/* Prefixed: the admin's own size for spans would win otherwise. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-tile-group__title {
+  font-size: var(--flipfield_filters-font-16);
+}
+.flipfield_filters-field__label + .flipfield_filters-tile-group__title {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.flipfield_filters-button-cards {
+  margin-top: 0;
+}
+/* One row per field, like the filter rows: its name, then its directions. */
+.flipfield_filters-sort-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr));
+  gap: var(--flipfield_filters-space-8) var(--flipfield_filters-space-10);
+}
+/* A grid of three: the name, then a column per direction, the same width on every row so the boxes line up. */
+.flipfield_filters-sort-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 9.5em);
+  align-items: center;
+  gap: var(--flipfield_filters-space-6) var(--flipfield_filters-space-12);
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  background: var(--flipfield_filters-bg);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  font-size: var(--flipfield_filters-font-13);
+}
+.flipfield_filters-sort-row__name {
+  min-width: 0;
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-14);
+  font-weight: 600;
+}
+.flipfield_filters-sort-row__name small {
+  margin-left: var(--flipfield_filters-space-4);
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 400;
+}
+.flipfield_filters-sort-row__choices {
+  display: contents;
+}
+/* Phone: the name on its own line, the two directions under it. */
+@media (max-width: 600px) {
+  .flipfield_filters-sort-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flipfield_filters-sort-row__name { grid-column: 1 / -1; }
+  .flipfield_filters-sort-row__name:empty { display: none; }
+}
+.flipfield_filters-sort-choice {
+  display: inline-flex;
+  min-width: 0;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  color: var(--flipfield_filters-text);
+  cursor: pointer;
+}
+/* The box looks like the rows' arrow buttons (icon-btn), smaller: white, a thin border, a tick in the link colour. */
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--flipfield_filters-space-10) * 2);
+  height: calc(var(--flipfield_filters-space-10) * 2);
+  min-width: 0;
+  margin: 0;
+  /* Darker than the rows' border: an empty box on white has to read as one. */
+  border: 1px solid color-mix(in srgb, var(--flipfield_filters-text) 40%, var(--flipfield_filters-bg));
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-bg);
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:hover {
+  border-color: var(--flipfield_filters-link);
+}
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:checked {
+  border-color: var(--flipfield_filters-link);
+  background: var(--flipfield_filters-bg);
+}
+/* Core draws its tick as an image here: a border-drawn one in the palette instead. */
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:checked::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  width: 5px;
+  height: 9px;
+  margin: 0;
+  border: solid var(--flipfield_filters-link);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 1px;
+}
+/* The default order is always offered: ticked and fixed, filled to tell it apart, without core's faded look. */
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:disabled {
+  border-color: var(--flipfield_filters-link);
+  background: var(--flipfield_filters-link);
+  opacity: 1;
+  cursor: default;
+}
+.flipfield_filters-wrap .flipfield_filters-sort-choice input[type="checkbox"]:disabled::before {
+  border-color: var(--flipfield_filters-bg);
+}
+.flipfield_filters-sort-choice:has(input:disabled) {
+  cursor: default;
+}
+
+
+/* ── Items tab: settings beside a live preview ─────────────────────────── */
+.flipfield_filters-layout-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--flipfield_filters-gap) calc(var(--flipfield_filters-gap) * 2);
+}
+.flipfield_filters-layout-settings {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.flipfield_filters-layout-preview {
+  position: sticky;
+  /* Below the admin bar and the floating save button's row. */
+  top: var(--flipfield_filters-toast-top);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--flipfield_filters-gap);
+  border-radius: var(--flipfield_filters-radius);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-layout-preview__caption {
+  /* Wraps to the item's width rather than widening the box. */
+  min-width: 100%;
+  width: 0;
+  margin: 0 0 var(--flipfield_filters-space-10);
+  font-size: var(--flipfield_filters-font-12);
+  font-style: italic;
+  text-align: right;
+  color: var(--flipfield_filters-muted);
+}
+/* One column at exactly the item's minimum width: the size setting then reads as a width change. */
+/* The box takes the item's width (min(…, 100%) would let it stay as narrow as the caption): every size shows. */
+.flipfield_filters-layout-preview .flipfield_filters-items {
+  grid-template-columns: minmax(0, var(--flipfield_filters-item-min));
+  justify-content: end;
+}
+.flipfield_filters-layout-preview .flipfield_filters-item {
+  pointer-events: none;
+}
+/* A theme's style, drawn on the site (Preview::render_item()); widths and height are set by layout-preview.js. */
+.flipfield_filters-layout-preview__crop {
+  max-width: 100%;
+  margin-left: auto;
+  overflow: hidden;
+}
+.flipfield_filters-layout-preview__frame {
+  display: block;
+  border: 0;
+}
+/* Outranks the items' own display: grid. */
+.flipfield_filters-layout-preview :is(.flipfield_filters-layout-preview__crop, .flipfield_filters-items)[hidden] {
+  display: none;
+}
+
+/* ── Items tab: filters position picker (schematic page layouts) ─────── */
+/* Filters in the link colour, items in a neutral grey of the text: told apart in the light and dark admin alike. */
+.flipfield_filters-position-preview__bar {
+  flex: 0 0 18%;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-link);
+}
+.flipfield_filters-position-preview__cells {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--flipfield_filters-space-4);
+}
+.flipfield_filters-position-preview__cells span {
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: color-mix(in srgb, var(--flipfield_filters-text) 18%, transparent);
+}
+/* Doubled class: the shared preview frame below sets a column direction. */
+.flipfield_filters-position-preview.flipfield_filters-position-preview--left {
+  flex-direction: row;
+}
+.flipfield_filters-position-preview--left .flipfield_filters-position-preview__bar,
+.flipfield_filters-position-preview--right .flipfield_filters-position-preview__bar {
+  flex-basis: 30%;
+  transition: flex-basis var(--flipfield_filters-transition-slow);
+}
+/* The sidebar width setting, live (filters-admin.js). */
+.flipfield_filters-position-picker--narrow :is(.flipfield_filters-position-preview--left, .flipfield_filters-position-preview--right) .flipfield_filters-position-preview__bar {
+  flex-basis: 20%;
+}
+.flipfield_filters-position-picker--wide :is(.flipfield_filters-position-preview--left, .flipfield_filters-position-preview--right) .flipfield_filters-position-preview__bar {
+  flex-basis: 42%;
+}
+.flipfield_filters-position-preview.flipfield_filters-position-preview--right {
+  flex-direction: row-reverse;
+}
+/* Filters tab: set apart from the filter list above it. */
+.flipfield_filters-position-field {
+  margin-top: var(--flipfield_filters-space-24);
+}
+.flipfield_filters-sidebar-options {
+  align-items: center;
+  margin-top: var(--flipfield_filters-space-14);
+}
+.flipfield_filters-sidebar-options[hidden] {
+  display: none;
+}
+
+/* ── Settings screen: one card per setting group (General, Import / Export) ── */
+.flipfield_filters-settings-cards {
+  align-items: stretch;
+  margin-top: var(--flipfield_filters-space-16);
+}
+.flipfield_filters-settings-card {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-10);
+}
+.flipfield_filters-settings-card > p {
+  margin: 0;
+}
+.flipfield_filters-howto-card .flipfield_filters-settings-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  margin: 0;
+}
+.flipfield_filters-settings-card__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--flipfield_filters-link);
+}
+/* The action at the foot of each card, so the cards of a row line up. */
+.flipfield_filters-settings-card__action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--flipfield_filters-space-10);
+}
+.flipfield_filters-settings-card__action .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+}
+.flipfield_filters-settings-card__action .flipfield_filters-settings-card__icon {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+/* A label on two lines keeps its switch by the first. */
+.flipfield_filters-settings-card .flipfield_filters-toggle-field {
+  align-items: flex-start;
+  font-weight: 600;
+}
+.flipfield_filters-settings-card .flipfield_filters-toggle {
+  margin-top: var(--flipfield_filters-space-2);
+}
+
+/* ── Items tab: item style picker (schematic previews drawn here) ─────── */
+.flipfield_filters-style-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-14);
+}
+.flipfield_filters-style-picker__option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  padding: var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  background: var(--flipfield_filters-bg);
+  cursor: pointer;
+  transition: border-color var(--flipfield_filters-transition), box-shadow var(--flipfield_filters-transition);
+}
+.flipfield_filters-style-picker__option:hover {
+  border-color: var(--flipfield_filters-link);
+}
+/* The native radio stays focusable and submitted; the frame shows its state. */
+.flipfield_filters-wrap .flipfield_filters-style-picker__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.flipfield_filters-style-picker__option:has(input:checked) {
+  border-color: var(--flipfield_filters-link);
+  box-shadow: 0 0 0 1px var(--flipfield_filters-link);
+}
+.flipfield_filters-style-picker__option:has(input:focus-visible) {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+.flipfield_filters-style-picker__name {
+  font-weight: 600;
+}
+.flipfield_filters-style-picker__preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-6);
+  width: 120px;
+  height: 96px;
+  padding: var(--flipfield_filters-space-6);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-light);
+}
+.flipfield_filters-style-picker__image {
+  flex: 0 0 52%;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-medium);
+}
+.flipfield_filters-style-picker__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-4);
+}
+.flipfield_filters-style-picker__lines span {
+  height: var(--flipfield_filters-space-4);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-muted);
+}
+.flipfield_filters-style-picker__lines span:first-child {
+  width: 80%;
+  background: var(--flipfield_filters-text);
+}
+.flipfield_filters-style-picker__lines span:nth-child(2) { width: 60%; }
+.flipfield_filters-style-picker__lines span:nth-child(3) { width: 45%; }
+/* Dark option ticked: every schematic turns dark, as the items will. */
+.flipfield_filters-style-picker--dark .flipfield_filters-style-picker__preview {
+  border-color: var(--flipfield_filters-text);
+  background: var(--flipfield_filters-text);
+}
+.flipfield_filters-style-picker--dark .flipfield_filters-style-picker__lines span {
+  background: color-mix(in srgb, var(--flipfield_filters-bg) 60%, transparent);
+}
+.flipfield_filters-style-picker--dark .flipfield_filters-style-picker__lines span:first-child {
+  background: var(--flipfield_filters-bg);
+}
+/* Item size and image (Items tab): small tiles, each picturing its choice. */
+.flipfield_filters-tile-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-24) calc(var(--flipfield_filters-space-24) * 2);
+}
+.flipfield_filters-tile-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-8);
+}
+.flipfield_filters-style-picker--compact {
+  gap: var(--flipfield_filters-space-8);
+}
+/* A setting the theme's item template leaves no room for: still editable, faded (its title says why). */
+.is-unused {
+  opacity: .35;
+}
+.flipfield_filters-style-picker--compact .flipfield_filters-style-picker__option {
+  gap: var(--flipfield_filters-space-6);
+  padding: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-style-picker--compact .flipfield_filters-style-picker__name {
+  font-size: var(--flipfield_filters-font-12);
+}
+.flipfield_filters-style-picker__preview.flipfield_filters-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--flipfield_filters-space-2);
+  width: 76px;
+  height: 52px;
+}
+.flipfield_filters-tile > span {
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-medium);
+}
+/* Size: as many cards as fit in a row. */
+.flipfield_filters-tile[class*="--size-"] > span {
+  flex: 1;
+  height: 70%;
+}
+.flipfield_filters-tile--size-medium > span:nth-child(n+5),
+.flipfield_filters-tile--size-large > span:nth-child(n+4) {
+  display: none;
+}
+/* Text size: the same letters at each size (prefixed: the admin's own size for spans would win otherwise). */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-tile[class*="--text-"] > span {
+  background: none;
+  color: var(--flipfield_filters-text);
+  font-weight: 600;
+  line-height: 1;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-tile--text-small > span { font-size: var(--flipfield_filters-font-13); }
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-tile--text-medium > span { font-size: var(--flipfield_filters-font-16); }
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-tile--text-large > span { font-size: var(--flipfield_filters-font-19); }
+/* Image format: one image at its shape. */
+.flipfield_filters-tile[class*="--ratio-"]:not(.flipfield_filters-tile--ratio-mixed) > span:nth-child(n+2) {
+  display: none;
+}
+.flipfield_filters-tile--ratio-landscape > span { width: 80%; aspect-ratio: 3 / 2; }
+.flipfield_filters-tile--ratio-wide > span { width: 85%; aspect-ratio: 16 / 9; }
+.flipfield_filters-tile--ratio-square > span { height: 85%; aspect-ratio: 1 / 1; }
+.flipfield_filters-tile--ratio-portrait > span { height: 90%; aspect-ratio: 4 / 5; }
+/* An extension's format: images of mixed heights. */
+.flipfield_filters-tile.flipfield_filters-tile--ratio-mixed {
+  align-items: flex-start;
+}
+.flipfield_filters-tile.flipfield_filters-tile--ratio-mixed > span {
+  display: block;
+  flex: 1;
+}
+.flipfield_filters-tile--ratio-mixed > span:nth-child(1) { height: 90%; }
+.flipfield_filters-tile--ratio-mixed > span:nth-child(2) { height: 55%; }
+.flipfield_filters-tile--ratio-mixed > span:nth-child(3) { height: 75%; }
+/* Small screens: a phone, one or two columns of cards. */
+.flipfield_filters-style-picker__preview.flipfield_filters-tile[class*="--phone-"] {
+  display: grid;
+  align-content: start;
+  width: 34px;
+  border-width: 2px;
+  border-radius: var(--flipfield_filters-radius);
+}
+.flipfield_filters-tile--phone-1 {
+  grid-template-columns: 1fr;
+}
+.flipfield_filters-tile--phone-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.flipfield_filters-tile[class*="--phone-"] > span {
+  height: 10px;
+}
+.flipfield_filters-tile--phone-1 > span:nth-child(n+3) {
+  display: none;
+}
+/* A theme's styles: a row of their own, dashed (drawn elsewhere), with the file they come from. */
+/* Prefixed: the admin's own size for spans would win otherwise. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-style-picker__group {
+  flex-basis: 100%;
+  margin-top: var(--flipfield_filters-space-6);
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-style-picker__option--theme {
+  border-style: dashed;
+}
+.flipfield_filters-style-picker__option--theme:has(input:checked) {
+  border-style: solid;
+}
+/* Also with Dark ticked: Dark is the theme's call here. */
+.flipfield_filters-style-picker .flipfield_filters-style-picker__preview--theme {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: var(--flipfield_filters-bg);
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-style-picker__preview--theme svg {
+  width: var(--flipfield_filters-space-24);
+  height: var(--flipfield_filters-space-24);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-style-picker__preview--theme code {
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  font-size: var(--flipfield_filters-font-11);
+  line-height: 1.3;
+  text-align: center;
+  /* Breaks after the folder (<wbr>), mid-name only when a name alone is too long. */
+  overflow-wrap: break-word;
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-style-picker__preview--horizontal {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.flipfield_filters-style-picker__preview--horizontal .flipfield_filters-style-picker__image {
+  flex: 0 0 45%;
+  align-self: stretch;
+}
+.flipfield_filters-style-picker__preview--horizontal .flipfield_filters-style-picker__lines {
+  flex: 1;
+}
+.flipfield_filters-style-picker__preview--minimal {
+  justify-content: center;
+}
+.flipfield_filters-style-picker__preview--minimal .flipfield_filters-style-picker__image {
+  display: none;
+}
+
+/* ── "Your grids" cards ───────────────────────────────────────────────── */
+/* ── "Your grids": search by name and pages of cards (admin.js) ─────────── */
+.flipfield_filters-grids-search {
+  position: relative;
+  max-width: 320px;
+  margin-bottom: var(--flipfield_filters-space-16);
+}
+.flipfield_filters-grids-search__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--flipfield_filters-space-10);
+  width: var(--flipfield_filters-space-12);
+  height: var(--flipfield_filters-space-12);
+  color: var(--flipfield_filters-text);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.flipfield_filters-grids-search__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+/* Scoped: core's input[type="search"] rule would beat a lone class. */
+.flipfield_filters-wrap .flipfield_filters-grids-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--flipfield_filters-space-8) calc(var(--flipfield_filters-space-24) + var(--flipfield_filters-space-4)) var(--flipfield_filters-space-8) calc(var(--flipfield_filters-space-24) + var(--flipfield_filters-space-6));
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  outline: none;
+  background: var(--flipfield_filters-bg);
+  color: var(--flipfield_filters-text);
+  font-family: inherit;
+  font-size: var(--flipfield_filters-font-14);
+  transition: border-color var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-grids-search__input:focus {
+  border-color: var(--flipfield_filters-link);
+  box-shadow: none;
+}
+.flipfield_filters-grids-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+.flipfield_filters-grids-search__clear {
+  position: absolute;
+  top: 50%;
+  right: var(--flipfield_filters-space-8);
+  align-items: center;
+  justify-content: center;
+  width: var(--flipfield_filters-space-18);
+  height: var(--flipfield_filters-space-18);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--flipfield_filters-text);
+  opacity: .45;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.flipfield_filters-grids-search__clear:not([hidden]) {
+  display: flex;
+}
+.flipfield_filters-grids-search__clear:is(:hover, :focus-visible) {
+  background: var(--flipfield_filters-medium);
+  opacity: 1;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-grids-search__empty {
+  margin: calc(var(--flipfield_filters-space-8) * -1) 0 var(--flipfield_filters-space-16);
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-13);
+  font-style: italic;
+  opacity: .7;
+}
+/* Previous / Next are the shared secondary buttons; the page numbers are drawn here. */
+.flipfield_filters-grids-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--flipfield_filters-space-6);
+  margin-top: var(--flipfield_filters-gap);
+}
+.flipfield_filters-grids-pagination[hidden] {
+  display: none;
+}
+.flipfield_filters-grids-pagination__pages {
+  display: flex;
+  gap: var(--flipfield_filters-space-2);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-grids-pagination__page {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--flipfield_filters-space-4);
+  border: none;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: transparent;
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-13);
+  cursor: pointer;
+  transition: var(--flipfield_filters-transition);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-grids-pagination__page:hover {
+  background: var(--flipfield_filters-light);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-grids-pagination__page.is-current {
+  background: var(--flipfield_filters-alert);
+  color: var(--flipfield_filters-bg);
+  font-weight: 600;
+}
+.flipfield_filters-card[hidden] {
+  display: none;
+}
+
+.flipfield_filters-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-gap);
+}
+.flipfield_filters-card {
+  /* 3 columns, 2 under 1400px, 1 under 900px; no grow so a short last row keeps its width. */
+  flex: 0 1 calc((100% - 2 * var(--flipfield_filters-gap)) / 3);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--flipfield_filters-space-16);
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-link);
+  border-radius: var(--flipfield_filters-radius);
+  box-shadow: var(--flipfield_filters-shadow-md);
+}
+@media (max-width: 1400px) {
+  .flipfield_filters-card { flex-basis: calc((100% - var(--flipfield_filters-gap)) / 2); }
+}
+@media (max-width: 900px) {
+  .flipfield_filters-card { flex-basis: 100%; }
+}
+.flipfield_filters-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--flipfield_filters-space-10);
+}
+/* min-width:0 so a long name wraps instead of pushing the bin out. */
+.flipfield_filters-card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-4);
+  min-width: 0;
+}
+.flipfield_filters-wrap .flipfield_filters-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--flipfield_filters-link);
+  text-decoration: none;
+  transition: color var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-card__name:hover {
+  color: var(--flipfield_filters-alert);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-card__type {
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-14);
+  font-weight: 600;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-card__origin {
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 400;
+}
+/* A content type only an extension reads (Grids_Admin::render_needs_extension()). */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-card__needs {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--flipfield_filters-space-6);
+  margin: var(--flipfield_filters-space-2) 0 0;
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 1.4;
+}
+.flipfield_filters-card__needs svg {
+  flex-shrink: 0;
+  width: var(--flipfield_filters-space-16);
+  height: var(--flipfield_filters-space-16);
+  color: var(--flipfield_filters-alert);
+}
+.flipfield_filters-wrap :is(.flipfield_filters-card__needs, .flipfield_filters-field .description, .flipfield_filters-howto-card) a[target="_blank"] {
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-card__header form {
+  flex-shrink: 0;
+  margin: 0;
+}
+/* "128 items · 12 per page · 3 filters": the numbers stand out, no labels to read first. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-4) var(--flipfield_filters-space-8);
+  margin: var(--flipfield_filters-space-14) 0;
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-13);
+}
+.flipfield_filters-card__facts strong {
+  color: var(--flipfield_filters-text);
+  font-weight: 600;
+}
+/* Pushed to the foot, so the buttons of a row of cards line up. */
+/* "Full preview" on the left, Edit on the right. */
+.flipfield_filters-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flipfield_filters-space-10);
+  margin-top: auto;
+  padding-top: var(--flipfield_filters-space-14);
+}
+/* On the card, on white with a light frame: it reads as a button there, still quieter than Edit. */
+.flipfield_filters-wrap .flipfield_filters-card__actions .flipfield_filters-preview-btn {
+  border: 1px solid var(--flipfield_filters-medium);
+  background: var(--flipfield_filters-bg);
+}
+.flipfield_filters-wrap .flipfield_filters-card__actions .flipfield_filters-preview-btn:hover {
+  background: color-mix(in srgb, var(--flipfield_filters-link) 10%, var(--flipfield_filters-bg));
+}
+/* "Full preview": a quiet action beside Edit, no frame, the eye in front; as tall as the buttons around it. */
+.flipfield_filters-wrap .flipfield_filters-preview-btn {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  height: 28px;
+  padding: 0 var(--flipfield_filters-space-8);
+  border: 0;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: transparent;
+  color: var(--flipfield_filters-link);
+  font: inherit;
+  font-size: var(--flipfield_filters-font-13);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-preview-btn:hover {
+  /* A tint of the link blue: the card header is already light. */
+  background: color-mix(in srgb, var(--flipfield_filters-link) 10%, transparent);
+}
+.flipfield_filters-wrap .flipfield_filters-preview-btn:focus-visible {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 1px;
+}
+.flipfield_filters-preview-btn svg {
+  width: var(--flipfield_filters-space-16);
+  height: var(--flipfield_filters-space-16);
+  flex-shrink: 0;
+}
+body.plugin-flipfield-filters .flipfield_filters-card__actions .button.button-secondary {
+  height: 28px;
+  min-height: 28px;
+  line-height: 18px;
+  padding: 0 var(--flipfield_filters-space-8);
+  border-width: 1px;
+  background: var(--flipfield_filters-light);
+}
+body.plugin-flipfield-filters .flipfield_filters-card__actions .button.button-secondary:hover {
+  background: var(--flipfield_filters-medium);
+}
+.flipfield_filters-wrap .flipfield_filters-delete-btn {
+  /* Chromium/WebKit's tap highlight ignores border-radius and flashes a square on click. */
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--flipfield_filters-alert);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-light);
+  color: var(--flipfield_filters-alert);
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-delete-btn svg {
+  width: auto;
+  height: 16px;
+}
+.flipfield_filters-wrap .flipfield_filters-delete-btn:hover {
+  border-color: var(--flipfield_filters-medium);
+  background: var(--flipfield_filters-medium);
+}
+/* The shortcode in a field of its own: it holds the slug, so the slug needs no line. */
+.flipfield_filters-shortcode-cell.flipfield_filters-card__shortcode {
+  padding: var(--flipfield_filters-space-4) var(--flipfield_filters-space-4) var(--flipfield_filters-space-4) var(--flipfield_filters-space-10);
+  background: var(--flipfield_filters-bg);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+}
+/* The prefix beats core's admin <code> rule; a long slug is cut rather than widening the card. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-card__code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  background: none;
+  font-size: var(--flipfield_filters-font-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Copy button: smaller and quieter than the delete one, a convenience rather than a destructive action. */
+.flipfield_filters-shortcode-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-wrap .flipfield_filters-copy-shortcode {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-medium);
+  color: var(--flipfield_filters-text);
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  transition: var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-copy-shortcode:is(:hover, .is-copied) {
+  border-color: var(--flipfield_filters-link);
+  color: var(--flipfield_filters-link);
+}
+
+/* Notes under "Content type" (a type's needs, the plugins detected): set off from the dropdown. */
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap #flipfield_filters-post-type ~ .description {
+  margin-top: var(--flipfield_filters-space-8);
+}
+
+/* ── What the PRO version adds (Pro_Notes): the list at the foot of "Your grids" ── */
+/* Reached from the header's "PRO version" button: its title clear of the admin bar. */
+#flipfield_filters-pro-features {
+  scroll-margin-top: var(--flipfield_filters-toast-top);
+}
+/* Focused by admin.js only to carry the reader there, not to be acted on. */
+#flipfield_filters-pro-features:focus {
+  outline: none;
+}
+.flipfield_filters-pro-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--flipfield_filters-space-14) var(--flipfield_filters-space-24);
+  margin: 0 0 var(--flipfield_filters-gap);
+  padding: 0;
+  list-style: none;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-pro-features li {
+  margin: 0;
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-13);
+  line-height: 1.5;
+}
+.flipfield_filters-pro-features strong {
+  display: block;
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-14);
+}
+
+/* ── "Show your grids on your site": Block / Shortcode / Theme template ─ */
+.flipfield_filters-howto-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-14);
+  margin-bottom: var(--flipfield_filters-space-14);
+}
+.flipfield_filters-howto-card {
+  flex: 1 1 220px;
+  /* Lets a long shortcode scroll inside its <pre> instead of widening the card. */
+  min-width: 0;
+  padding: var(--flipfield_filters-space-14);
+  border: 2px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+}
+/* Direct child only: the per-setting <strong>s of the lists would read too heavy. */
+.flipfield_filters-howto-card > strong {
+  display: block;
+  margin-bottom: var(--flipfield_filters-space-6);
+  font-size: 1.1rem;
+  font-weight: bolder;
+  color: var(--flipfield_filters-text);
+}
+/* A second part of a card (an extension's, after the block): set apart by a rule. */
+.flipfield_filters-howto-card > strong:not(:first-child) {
+  margin-top: var(--flipfield_filters-space-16);
+  padding-top: var(--flipfield_filters-space-14);
+  border-top: 1px solid var(--flipfield_filters-medium);
+}
+.flipfield_filters-howto-card p {
+  margin: 0 0 var(--flipfield_filters-space-8);
+  line-height: 1.4rem;
+}
+.flipfield_filters-howto-card p:last-child {
+  margin-bottom: 0;
+}
+.flipfield_filters-howto-block-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--flipfield_filters-space-4);
+  width: fit-content;
+  margin-bottom: var(--flipfield_filters-space-10);
+  padding: var(--flipfield_filters-space-16) var(--flipfield_filters-space-10);
+  border: 1px dashed var(--flipfield_filters-text);
+  border-radius: var(--flipfield_filters-radius-sm);
+  text-align: center;
+}
+/* Same prefix as the card's stat label, against the blanket font-size rule at the top. */
+.flipfield_filters-howto-block-preview .flipfield_filters-block-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--flipfield_filters-text);
+}
+.flipfield_filters-howto-block-preview strong {
+  font-size: var(--flipfield_filters-font-13);
+}
+.flipfield_filters-howto-card__params {
+  margin: 0;
+  padding-left: var(--flipfield_filters-space-18);
+  line-height: 1.5;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-howto-card__params :is(li, code) {
+  font-size: var(--flipfield_filters-font-13);
+}
+.flipfield_filters-howto-card__params li {
+  margin-bottom: var(--flipfield_filters-space-4);
+}
+.flipfield_filters-howto-card__params li:last-child {
+  margin-bottom: 0;
+}
+/* Whitespace kept for the PHP example; a long line scrolls in its own box. */
+.flipfield_filters-howto-card pre {
+  margin: var(--flipfield_filters-space-8) 0 var(--flipfield_filters-space-8);
+  padding: var(--flipfield_filters-space-10);
+  overflow-x: auto;
+  background: var(--flipfield_filters-light);
+  border-radius: var(--flipfield_filters-radius-sm);
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 1.5;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-howto-card pre code {
+  padding: 0;
+  background: none;
+  font-size: var(--flipfield_filters-font-12);
+}
+
+/* ── Unsaved changes: pulsing, then floating Save button (admin.js) ───── */
+.flipfield_filters-save-btn--pulse {
+  animation: flipfield_filters-save-pulse 1.3s ease-in-out infinite;
+}
+@keyframes flipfield_filters-save-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--flipfield_filters-alert) 75%, transparent); }
+  50%      { box-shadow: 0 0 0 8px color-mix(in srgb, var(--flipfield_filters-alert) 20%, transparent); }
+}
+/* ID needed to out-specify the shared button rule's own transition. */
+#flipfield_filters-save-btn.flipfield_filters-save-btn--floating {
+  position: fixed;
+  right: var(--flipfield_filters-space-24);
+  bottom: var(--flipfield_filters-space-24);
+  z-index: 99999;
+  box-shadow: var(--flipfield_filters-shadow-lg);
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform var(--flipfield_filters-transition-slow) ease, opacity var(--flipfield_filters-transition-slow) ease;
+}
+#flipfield_filters-save-btn.flipfield_filters-save-btn--floating.flipfield_filters-save-btn--floating-hidden {
+  transform: translateY(24px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Toasts (dismissal in admin.js) ───────────────────────────────────── */
+.flipfield_filters-toast {
+  position: fixed;
+  top: var(--flipfield_filters-toast-top);
+  right: var(--flipfield_filters-gap);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-12);
+  min-width: 240px;
+  max-width: 400px;
+  padding: var(--flipfield_filters-space-12) var(--flipfield_filters-space-16);
+  border-radius: var(--flipfield_filters-radius);
+  box-shadow: var(--flipfield_filters-shadow-lg);
+  font-size: 13px;
+  animation: flipfield_filters-toast-in var(--flipfield_filters-transition) ease;
+  transition: opacity var(--flipfield_filters-transition-slow) ease, transform var(--flipfield_filters-transition-slow) ease;
+}
+.flipfield_filters-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.flipfield_filters-toast p { margin: 0; flex: 1; }
+.flipfield_filters-toast--success {
+  background: color-mix(in srgb, var(--flipfield_filters-success) 10%, var(--flipfield_filters-bg));
+  border: 1px solid var(--flipfield_filters-success);
+  color: color-mix(in srgb, var(--flipfield_filters-success) 40%, var(--flipfield_filters-text));
+}
+.flipfield_filters-toast--error {
+  background: color-mix(in srgb, var(--flipfield_filters-alert) 12%, var(--flipfield_filters-bg));
+  border: 1px solid var(--flipfield_filters-alert);
+  color: var(--flipfield_filters-alert);
+}
+.flipfield_filters-toast__close {
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  opacity: .6;
+  cursor: pointer;
+}
+.flipfield_filters-toast__close:hover { opacity: 1; }
+@keyframes flipfield_filters-toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Grid form, Filters tab: one row per filter ───────────────────────── */
+.flipfield_filters-filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-10);
+  margin: var(--flipfield_filters-space-14) 0;
+  /* Offset parent of the rows: drag maths use their offsetTop. */
+  position: relative;
+}
+.flipfield_filters-filter-rows.is-sorting {
+  user-select: none;
+  cursor: grabbing;
+}
+.flipfield_filters-filter-rows:empty {
+  display: none;
+}
+.flipfield_filters-filter-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(180px, 2fr) repeat(2, minmax(130px, 1fr)) minmax(140px, 1.5fr) auto auto auto minmax(110px, 1fr) auto;
+  align-items: end;
+  gap: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  font-size: var(--flipfield_filters-font-13);
+  transition: box-shadow var(--flipfield_filters-transition), border-color var(--flipfield_filters-transition);
+}
+/* Compact fields: as tall as the buttons beside them. */
+.flipfield_filters-wrap .flipfield_filters-filter-row :is(input:not([type="checkbox"]), select) {
+  min-height: calc(var(--flipfield_filters-space-16) * 2);
+  height: calc(var(--flipfield_filters-space-16) * 2);
+  padding-block: 0;
+  font-size: var(--flipfield_filters-font-13);
+  line-height: normal;
+}
+/* The arrows stacked beside the grip. */
+.flipfield_filters-filter-row__move {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--flipfield_filters-space-4);
+  align-self: center;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row__move .flipfield_filters-icon-btn {
+  width: calc(var(--flipfield_filters-space-12) * 2);
+  height: calc(var(--flipfield_filters-space-12) * 2);
+}
+/* The bin, as tall as the fields and level with them. */
+.flipfield_filters-wrap .flipfield_filters-filter-row .flipfield_filters-delete-btn {
+  width: calc(var(--flipfield_filters-space-16) * 2);
+  height: calc(var(--flipfield_filters-space-16) * 2);
+}
+/* Narrower: the settings in pairs between the grip and the bin. */
+@media (max-width: 1280px) {
+  .flipfield_filters-filter-row--filter {
+    grid-template-columns: auto auto repeat(4, minmax(0, 1fr)) auto;
+    grid-template-areas:
+      "handle move source source ui     ui        actions"
+      "handle move logic  logic  label  label     .      "
+      "handle move key    counts hide   translate .      ";
+  }
+  /* Under their label, like the fields beside them. */
+  .flipfield_filters-filter-row--filter .flipfield_filters-filter-row__field--toggle {
+    align-items: flex-start;
+  }
+}
+/* Phone: grip, arrows and bin on top, then the settings in pairs. */
+@media (max-width: 782px) {
+  .flipfield_filters-filter-row--filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "handle    actions"
+      "source    source"
+      "ui        logic"
+      "label     key"
+      "counts    hide"
+      "translate .";
+    padding: var(--flipfield_filters-space-10);
+  }
+  .flipfield_filters-filter-row--filter > :is(.flipfield_filters-filter-row__handle, .flipfield_filters-filter-row__move, .flipfield_filters-filter-row__actions) {
+    align-self: center;
+  }
+  .flipfield_filters-filter-row--filter .flipfield_filters-filter-row__actions {
+    justify-self: end;
+  }
+  .flipfield_filters-wrap .flipfield_filters-filter-row--filter .flipfield_filters-icon-btn.flipfield_filters-filter-row__handle {
+    justify-self: start;
+    width: calc(var(--flipfield_filters-space-12) * 2);
+    height: calc(var(--flipfield_filters-space-12) * 2);
+  }
+  /* In the grip's cell, just after it: a column of its own would push the pairs below off line. */
+  .flipfield_filters-filter-row.flipfield_filters-filter-row--filter .flipfield_filters-filter-row__move {
+    grid-area: handle;
+    flex-direction: row;
+    justify-self: start;
+    margin-left: calc(var(--flipfield_filters-space-12) * 2 + var(--flipfield_filters-space-6));
+  }
+  .flipfield_filters-wrap .flipfield_filters-filter-row--filter .flipfield_filters-delete-btn {
+    width: calc(var(--flipfield_filters-space-12) * 2);
+    height: calc(var(--flipfield_filters-space-12) * 2);
+  }
+}
+@media (max-width: 1280px) {
+  .flipfield_filters-filter-row--filter .flipfield_filters-filter-row__handle { grid-area: handle; }
+  .flipfield_filters-filter-row--filter .flipfield_filters-filter-row__move { grid-area: move; }
+  .flipfield_filters-filter-row__field--source { grid-area: source; }
+  .flipfield_filters-filter-row__field--ui { grid-area: ui; }
+  .flipfield_filters-filter-row__field--logic { grid-area: logic; }
+  .flipfield_filters-filter-row__field--label { grid-area: label; }
+  .flipfield_filters-filter-row__field--key { grid-area: key; }
+  .flipfield_filters-filter-row__field--counts { grid-area: counts; }
+  .flipfield_filters-filter-row__field--hide { grid-area: hide; }
+  .flipfield_filters-filter-row__field--translate { grid-area: translate; }
+  .flipfield_filters-filter-row--filter .flipfield_filters-filter-row__actions { grid-area: actions; }
+}
+/* Folded (filters-admin.js): the grip, the arrows, the name, and the fold and bin buttons; at any width. */
+.flipfield_filters-filter-row__name {
+  display: none;
+}
+.flipfield_filters-filter-row.flipfield_filters-filter-row--filter.is-folded {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: none;
+  align-items: center;
+}
+.flipfield_filters-filter-row--filter.is-folded > * {
+  grid-area: auto;
+}
+.flipfield_filters-filter-row--filter.is-folded > .flipfield_filters-filter-row__field {
+  display: none;
+}
+/* Outranks the phone rule that puts the arrows in the grip's cell. */
+.flipfield_filters-filter-row.flipfield_filters-filter-row--filter.is-folded .flipfield_filters-filter-row__move {
+  grid-area: auto;
+  flex-direction: row;
+  margin: 0;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row--filter.is-folded .flipfield_filters-icon-btn.flipfield_filters-filter-row__handle {
+  align-self: center;
+  height: calc(var(--flipfield_filters-space-12) * 2);
+}
+/* The name opens the row too: a wide target. */
+.flipfield_filters-wrap .flipfield_filters-filter-row--filter.is-folded .flipfield_filters-filter-row__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--flipfield_filters-space-8);
+  min-width: 0;
+  padding: var(--flipfield_filters-space-6) 0;
+  border: 0;
+  background: none;
+  color: var(--flipfield_filters-text);
+  font: inherit;
+  font-size: var(--flipfield_filters-font-14);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.flipfield_filters-filter-row__name > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Short of room, the display gives way first: the name says which filter it is. */
+.flipfield_filters-filter-row__name small {
+  flex-shrink: 100;
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 400;
+}
+/* Phone: the name on two lines if need be, its display left out. */
+@media (max-width: 782px) {
+  .flipfield_filters-filter-row__name > span {
+    white-space: normal;
+  }
+  .flipfield_filters-filter-row__name small {
+    display: none;
+  }
+}
+/* A filter whose source is away (render_away_row()): nothing to open, and why it reads so, whatever the width. */
+.flipfield_filters-wrap .flipfield_filters-filter-row--away.is-folded .flipfield_filters-filter-row__name {
+  margin: 0;
+  cursor: default;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row--away .flipfield_filters-filter-row__name > * {
+  white-space: normal;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row--away .flipfield_filters-filter-row__name small {
+  display: inline;
+  flex-shrink: 1;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row--away .flipfield_filters-filter-row__name > span {
+  color: var(--flipfield_filters-muted);
+}
+/* Greyed out like a disabled field, all but the bin: it can still be removed. */
+.flipfield_filters-filter-row--away > :not(.flipfield_filters-filter-row__actions) {
+  opacity: .5;
+}
+.flipfield_filters-filter-row__name:focus-visible {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+.flipfield_filters-wrap .flipfield_filters-filter-row .flipfield_filters-filter-row__fold {
+  width: calc(var(--flipfield_filters-space-16) * 2);
+  height: calc(var(--flipfield_filters-space-16) * 2);
+}
+.flipfield_filters-filter-row__fold svg {
+  width: var(--flipfield_filters-space-14);
+  transition: transform var(--flipfield_filters-transition);
+}
+.flipfield_filters-filter-row.is-folded .flipfield_filters-filter-row__fold svg {
+  transform: rotate(-90deg);
+}
+.flipfield_filters-checklist-actions[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flipfield_filters-filter-row__fold svg {
+    transition: none;
+  }
+}
+.flipfield_filters-filter-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  border-color: var(--flipfield_filters-link);
+  box-shadow: var(--flipfield_filters-shadow-lg);
+}
+/* Full row height: a tall grip is easier to catch than a small button. Doubled class: beats the icon button's fixed size. */
+.flipfield_filters-wrap .flipfield_filters-icon-btn.flipfield_filters-filter-row__handle {
+  align-self: stretch;
+  height: auto;
+  color: var(--flipfield_filters-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.flipfield_filters-filter-rows.is-sorting .flipfield_filters-filter-row__handle {
+  cursor: grabbing;
+}
+.flipfield_filters-filter-row__handle svg {
+  height: var(--flipfield_filters-space-14);
+}
+.flipfield_filters-filter-row__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-4);
+  min-width: 0;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap :is(.flipfield_filters-filter-row__field > span, .flipfield_filters-sublabel) {
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 600;
+  color: var(--flipfield_filters-muted);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-filter-row__field > span {
+  font-size: var(--flipfield_filters-font-11);
+}
+.flipfield_filters-filter-row__field :is(select, input:not([type="checkbox"])) {
+  width: 100%;
+  max-width: none;
+}
+/* Stretched to the row height: label on top like its neighbours, checkbox centred on their inputs below. */
+.flipfield_filters-filter-row__field--toggle {
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+.flipfield_filters-filter-row__field--toggle input {
+  margin: 0 0 var(--flipfield_filters-space-6);
+}
+.flipfield_filters-filter-row__actions {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  gap: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-wrap .flipfield_filters-icon-btn {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-bg);
+  color: var(--flipfield_filters-text);
+  cursor: pointer;
+  transition: var(--flipfield_filters-transition);
+}
+.flipfield_filters-wrap .flipfield_filters-icon-btn:hover {
+  border-color: var(--flipfield_filters-link);
+  color: var(--flipfield_filters-link);
+}
+
+/* ── Full preview popup (preview-modal.js) ─────────────────────────────── */
+.flipfield_filters-preview-modal {
+  box-sizing: border-box;
+  /* 48px from each edge of the window, up to a large desktop's width: wider, a grid would stretch past any real page. */
+  width: calc(100vw - 4 * var(--flipfield_filters-space-24));
+  max-width: 1340px;
+  height: calc(100vh - 4 * var(--flipfield_filters-space-24));
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--flipfield_filters-radius);
+  background: var(--flipfield_filters-bg);
+  box-shadow: var(--flipfield_filters-shadow-lg);
+  overflow: hidden;
+}
+.flipfield_filters-preview-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.flipfield_filters-preview-modal::backdrop {
+  background: color-mix(in srgb, var(--flipfield_filters-text) 60%, transparent);
+}
+/* The page behind stays put while the popup is open. */
+body:has(.flipfield_filters-preview-modal[open]) {
+  overflow: hidden;
+}
+.flipfield_filters-preview-modal__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-12);
+  padding: var(--flipfield_filters-space-10) var(--flipfield_filters-space-16);
+  border-bottom: 1px solid var(--flipfield_filters-medium);
+}
+.flipfield_filters-preview-modal__titles {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--flipfield_filters-space-4) var(--flipfield_filters-space-10);
+  min-width: 0;
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-preview-modal__note {
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-12);
+}
+.flipfield_filters-preview-modal__frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}
+/* Filters tab: the filters' text size, apart from the position and sidebar settings above it. */
+.flipfield_filters-filters-text-size {
+  margin-top: var(--flipfield_filters-space-24);
+}
+/* Content tab, a new grid: "Start from", the same pictures as the filters position, each with what it sets. */
+.flipfield_filters-field.flipfield_filters-starter-field {
+  margin-top: var(--flipfield_filters-space-24);
+}
+.flipfield_filters-starter-picker .flipfield_filters-style-picker__option {
+  width: 180px;
+}
+.flipfield_filters-position-preview--blank .flipfield_filters-position-preview__bar {
+  display: none;
+}
+/* The starter picked, filled: the one the grid will be created from. */
+.flipfield_filters-starter-picker .flipfield_filters-style-picker__option:has(input:checked) {
+  background: var(--flipfield_filters-medium);
+}
+body.plugin-flipfield-filters .wrap.flipfield_filters-wrap .flipfield_filters-starter-picker__note {
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 1.4;
+  text-align: center;
+}

@@ -1,0 +1,4 @@
+/* In the editor the grid is a preview: clicks select the block instead of following item links or filtering. */
+.wp-block-flipfield-filters-grid .flipfield_filters-grid {
+	pointer-events: none;
+}

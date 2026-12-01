@@ -1,0 +1,1255 @@
+/* ============================================================
+   Flipfield Filters – front end
+   Every colour comes from palette.css; themes restyle by redefining those tokens.
+   ============================================================ */
+
+.flipfield_filters-grid {
+  --flipfield_filters-sidebar-w: 280px;
+  --flipfield_filters-sticky-top: var(--flipfield_filters-space-24);
+  /* Sidebar or stacked depends on the grid's own width, not the screen's: a grid in a narrow column stacks too. */
+  container: flipfield_filters-grid / inline-size;
+  font-size: var(--flipfield_filters-font-14);
+  color: var(--flipfield_filters-text);
+}
+/* Focused by a page change, only so keyboard and screen reader users start over there: not a control to outline. */
+:is(.flipfield_filters-grid, [data-flipfield-filters-loop])[tabindex="-1"]:focus {
+  outline: none;
+}
+.flipfield_filters-layout,
+.flipfield_filters-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-gap);
+  min-width: 0;
+}
+
+/* ── Filters in a sidebar (grid settings, Items tab) ─────────────────── */
+.flipfield_filters-grid--sidebar-narrow { --flipfield_filters-sidebar-w: 220px; }
+.flipfield_filters-grid--sidebar-wide { --flipfield_filters-sidebar-w: 400px; }
+/* Logged-in visitors have the 32px admin bar pinned at the top. */
+.admin-bar .flipfield_filters-grid { --flipfield_filters-sticky-top: calc(32px + var(--flipfield_filters-space-24)); }
+@container flipfield_filters-grid (min-width: 720px) {
+  /* Rows: count, items, empty message, pagination, then a filler that takes any extra height of a long sidebar.
+     The sidebar starts on the items row so its top lines up with the items, not with the count. */
+  .flipfield_filters-grid--filters-left .flipfield_filters-layout,
+  .flipfield_filters-grid--filters-right .flipfield_filters-layout {
+    display: grid;
+    /* Capped, so a wide sidebar leaves the results room on a tablet. */
+    grid-template-columns: min(var(--flipfield_filters-sidebar-w), 40%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--flipfield_filters-gap);
+    row-gap: 0;
+  }
+  /* Filters first in the source either way: when stacked, they always come above the results. */
+  .flipfield_filters-grid--filters-right .flipfield_filters-layout {
+    grid-template-columns: minmax(0, 1fr) min(var(--flipfield_filters-sidebar-w), 40%);
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-results,
+  .flipfield_filters-grid--filters-right .flipfield_filters-results {
+    display: contents;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-results > *,
+  .flipfield_filters-grid--filters-right .flipfield_filters-results > * {
+    grid-column: 2;
+  }
+  .flipfield_filters-grid--filters-right .flipfield_filters-results > * {
+    grid-column: 1;
+  }
+  /* Row gaps as margins: a hidden empty message or pagination then leaves no gap behind. */
+  .flipfield_filters-grid--filters-left :is(.flipfield_filters-results__bar, .flipfield_filters-active),
+  .flipfield_filters-grid--filters-right :is(.flipfield_filters-results__bar, .flipfield_filters-active) {
+    margin-bottom: var(--flipfield_filters-gap);
+  }
+  .flipfield_filters-grid--filters-left :is(.flipfield_filters-empty, .flipfield_filters-pagination),
+  .flipfield_filters-grid--filters-right :is(.flipfield_filters-empty, .flipfield_filters-pagination) {
+    margin-top: var(--flipfield_filters-gap);
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-filters,
+  .flipfield_filters-grid--filters-right .flipfield_filters-filters {
+    grid-row: 2 / -1;
+    align-self: start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    box-sizing: border-box;
+    container: flipfield_filters-filters / inline-size;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-filters {
+    grid-column: 1;
+  }
+  .flipfield_filters-grid--filters-right .flipfield_filters-filters {
+    grid-column: 2;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-filters :is(select, .flipfield_filters-search, .flipfield_filters-multiselect__button),
+  .flipfield_filters-grid--filters-right .flipfield_filters-filters :is(select, .flipfield_filters-search, .flipfield_filters-multiselect__button) {
+    width: 100%;
+    min-width: 0;
+  }
+  /* Ranges: one end per line, labels in a column so both inputs line up and fill the sidebar. */
+  .flipfield_filters-grid--filters-left .flipfield_filters-range,
+  .flipfield_filters-grid--filters-right .flipfield_filters-range {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-range__end,
+  .flipfield_filters-grid--filters-right .flipfield_filters-range__end {
+    display: contents;
+  }
+  /* Typed selector: outranks the date input's own width: auto. */
+  .flipfield_filters-grid--filters-left .flipfield_filters-range__field input:is([type="number"], [type="date"]),
+  .flipfield_filters-grid--filters-right .flipfield_filters-range__field input:is([type="number"], [type="date"]) {
+    width: 100%;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-range__field,
+  .flipfield_filters-grid--filters-right .flipfield_filters-range__field {
+    min-width: 0;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-filters__actions,
+  .flipfield_filters-grid--filters-right .flipfield_filters-filters__actions {
+    margin-left: 0;
+  }
+  .flipfield_filters-grid--filters-left .flipfield_filters-filters :is(.flipfield_filters-filter--toggle, .flipfield_filters-filters__actions),
+  .flipfield_filters-grid--filters-right .flipfield_filters-filters :is(.flipfield_filters-filter--toggle, .flipfield_filters-filters__actions) {
+    align-self: auto;
+  }
+  /* Choices in two straight columns, equal heights along a row. */
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right) :is(.flipfield_filters-filter__options, .flipfield_filters-choice-group:has(.flipfield_filters-choice:not([hidden]) ~ .flipfield_filters-choice:not([hidden]))) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right) .flipfield_filters-choice-group {
+    grid-column: 1 / -1;
+  }
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right) .flipfield_filters-choice > span {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    /* A word longer than a half-width chip ("Architecture" in a theme's wider font) breaks inside it. */
+    overflow-wrap: anywhere;
+  }
+  /* Label and count centred in the chip; the box centred on the left, out of the flow.
+     Block, not flex: a wrapped flex label filled its line and pushed the count onto a line of its own. */
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right) :is(.flipfield_filters-filter--checkboxes, .flipfield_filters-filter--radios) .flipfield_filters-choice > span {
+    position: relative;
+    display: block;
+    align-content: center;
+    padding-right: var(--flipfield_filters-space-6);
+    padding-left: calc(var(--flipfield_filters-space-8) + var(--flipfield_filters-space-12) + var(--flipfield_filters-space-6));
+  }
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right) :is(.flipfield_filters-filter--checkboxes, .flipfield_filters-filter--radios) .flipfield_filters-choice > span::before {
+    position: absolute;
+    top: 50%;
+    left: var(--flipfield_filters-space-8);
+    margin: calc(var(--flipfield_filters-space-12) / -2) 0 0;
+  }
+  /* Taller than the screen, it scrolls with the page down to its last filter, then sticks by its bottom.
+     frontend.js keeps --flipfield_filters-sidebar-h at the panel's height. */
+  .flipfield_filters-grid--sticky .flipfield_filters-filters {
+    position: sticky;
+    top: min(var(--flipfield_filters-sticky-top), calc(100vh - var(--flipfield_filters-sidebar-h, 0px) - var(--flipfield_filters-space-24)));
+  }
+}
+
+/* ── A grid in place of an archive's list (Archives) ───────────────────── */
+/* The theme's list wrapper is often a flex or grid row of post cards: the grid takes the whole row. */
+.flipfield_filters-archive {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ── Connected theme loop (flipfield_filters_loop_attrs()) ──────────────── */
+/* The animator places leaving items against the loop, and moving items paint above them. */
+[data-flipfield-filters-loop] {
+  position: relative;
+}
+[data-flipfield-filters-loop] > [data-id] {
+  position: relative;
+  z-index: 1;
+}
+[data-flipfield-filters-loop] > [data-flipfield-filters-leaving] {
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Filters on their own (flipfield_filters_render_filters()) ──────────── */
+.flipfield_filters-panel {
+  font-size: var(--flipfield_filters-font-14);
+  color: var(--flipfield_filters-text);
+}
+/* Same column as a sidebar, at any width: the theme's own column sets it. */
+.flipfield_filters-panel--column .flipfield_filters-filters {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  container: flipfield_filters-filters / inline-size;
+}
+.flipfield_filters-panel--column .flipfield_filters-filters :is(select, .flipfield_filters-search, .flipfield_filters-multiselect__button) {
+  width: 100%;
+  min-width: 0;
+}
+.flipfield_filters-panel--column .flipfield_filters-range {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+.flipfield_filters-panel--column .flipfield_filters-range__end {
+  display: contents;
+}
+.flipfield_filters-panel--column .flipfield_filters-range__field input:is([type="number"], [type="date"]) {
+  width: 100%;
+}
+.flipfield_filters-panel--column .flipfield_filters-range__field {
+  min-width: 0;
+}
+.flipfield_filters-panel--column .flipfield_filters-filters__actions {
+  margin-left: 0;
+}
+.flipfield_filters-panel--column .flipfield_filters-filters :is(.flipfield_filters-filter--toggle, .flipfield_filters-filters__actions) {
+  align-self: auto;
+}
+/* Choices in two straight columns, equal heights along a row. */
+.flipfield_filters-panel--column :is(.flipfield_filters-filter__options, .flipfield_filters-choice-group:has(.flipfield_filters-choice:not([hidden]) ~ .flipfield_filters-choice:not([hidden]))) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.flipfield_filters-panel--column .flipfield_filters-choice-group {
+  grid-column: 1 / -1;
+}
+.flipfield_filters-panel--column .flipfield_filters-choice > span {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Label and count centred in the chip, a second line under the text; the box centred on the left, out of the flow. */
+.flipfield_filters-panel--column :is(.flipfield_filters-filter--checkboxes, .flipfield_filters-filter--radios) .flipfield_filters-choice > span {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  column-gap: var(--flipfield_filters-space-4);
+  padding-right: var(--flipfield_filters-space-6);
+  padding-left: calc(var(--flipfield_filters-space-8) + var(--flipfield_filters-space-12) + var(--flipfield_filters-space-6));
+}
+.flipfield_filters-panel--column :is(.flipfield_filters-filter--checkboxes, .flipfield_filters-filter--radios) .flipfield_filters-choice > span::before {
+  position: absolute;
+  top: 50%;
+  left: var(--flipfield_filters-space-8);
+  margin: calc(var(--flipfield_filters-space-12) / -2) 0 0;
+}
+.flipfield_filters-panel--column :is(.flipfield_filters-filter--checkboxes, .flipfield_filters-filter--radios) .flipfield_filters-choice__count {
+  margin-left: 0;
+}
+
+/* ── Filters form ─────────────────────────────────────────────────────── */
+.flipfield_filters-filters {
+  display: flex;
+  flex-wrap: wrap;
+  /* Lined up by their labels: controls differ a little in height (a chip, a field, a slider). */
+  align-items: flex-start;
+  gap: var(--flipfield_filters-gap);
+  padding: var(--flipfield_filters-gap);
+  background: var(--flipfield_filters-light);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  /* Above the items (z-index 1): sliding to another page, they pass under a sidebar instead of over it. */
+  position: relative;
+  z-index: 2;
+}
+/* No label above them: level with the controls at the bottom of the row instead. */
+.flipfield_filters-filters :is(.flipfield_filters-filter--toggle, .flipfield_filters-filters__actions) {
+  align-self: flex-end;
+}
+/* Themes space out every form and paragraph of the content (.entry-content form, .single-content p…). */
+:is(.flipfield_filters-layout, .flipfield_filters-panel) .flipfield_filters-filters,
+.flipfield_filters-results__bar .flipfield_filters-count,
+.flipfield_filters-grid .flipfield_filters-empty {
+  margin: 0;
+}
+.flipfield_filters-filter {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Scoped like the rules below: themes style bare legends, labels and form controls with selectors that outrank one class. */
+.flipfield_filters-filters .flipfield_filters-filter__label {
+  display: block;
+  float: none;
+  width: auto;
+  margin: 0 0 var(--flipfield_filters-space-8);
+  padding: 0;
+  border: 0;
+  font-size: var(--flipfield_filters-font-11);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-filter__options {
+  display: flex;
+  flex-wrap: wrap;
+  /* Not stretched: a chip sharing a line with a tinted cluster would grow to the cluster's height. */
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+}
+
+/* Choices read as pills; the native input stays in the DOM (focusable, submitted) but visually hidden. */
+.flipfield_filters-choice {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.flipfield_filters-filters .flipfield_filters-choice {
+  margin: 0;
+}
+.flipfield_filters-choice[hidden] {
+  display: none;
+}
+.flipfield_filters-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.flipfield_filters-choice > span {
+  display: inline-block;
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-14);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-bg);
+  /* Its own colour: inherited, it took the theme's label colour, dark on a dark panel. */
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-13);
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background var(--flipfield_filters-transition), border-color var(--flipfield_filters-transition), color var(--flipfield_filters-transition);
+}
+/* Hierarchical sources: a parent and its children share one tinted cluster; the parent reads first and bolder. */
+.flipfield_filters-choice-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flipfield_filters-space-4);
+  padding: var(--flipfield_filters-space-4);
+  background: color-mix(in srgb, var(--flipfield_filters-text) 5%, transparent);
+  border-radius: var(--flipfield_filters-radius);
+}
+/* A parent with no child to show is an ordinary choice: no frame, no bold. */
+.flipfield_filters-choice-group:not(:has(.flipfield_filters-choice:not([hidden]) ~ .flipfield_filters-choice:not([hidden]))) {
+  display: contents;
+}
+.flipfield_filters-choice-group:has(.flipfield_filters-choice:not([hidden]) ~ .flipfield_filters-choice:not([hidden])) .flipfield_filters-choice[data-depth="0"] span {
+  font-weight: 600;
+}
+/* Its own box: a tight label then wraps its count, not its whole text away from the box. */
+.flipfield_filters-choice__count {
+  display: inline-block;
+  margin-left: var(--flipfield_filters-space-2);
+  font-size: var(--flipfield_filters-font-11);
+  opacity: .7;
+}
+/* Every value of a cluster, or of a whole filter, left out as empty (hide empty values): the frame goes too. */
+.flipfield_filters-choice-group:not(:has(.flipfield_filters-choice:not([hidden]))),
+.flipfield_filters-filter[data-hide-empty]:not(:has(.flipfield_filters-choice:not([hidden]), option:not([hidden]))) {
+  display: none;
+}
+/* No result behind this value: still selectable, but reads as a dead end. */
+.flipfield_filters-choice.is-empty input:not(:checked) + span {
+  color: var(--flipfield_filters-muted);
+  border-style: dashed;
+}
+.flipfield_filters-choice:hover > span {
+  border-color: var(--flipfield_filters-link);
+}
+.flipfield_filters-choice input:checked + span {
+  background: var(--flipfield_filters-text);
+  border-color: var(--flipfield_filters-text);
+  color: var(--flipfield_filters-bg);
+}
+.flipfield_filters-choice input:focus-visible + span {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+/* A box or a circle before each value, so a single-choice filter reads differently from a multiple-choice one. */
+.flipfield_filters-filter--checkboxes .flipfield_filters-choice > span::before,
+.flipfield_filters-filter--multiselect .flipfield_filters-choice > span::before,
+.flipfield_filters-filter--radios .flipfield_filters-choice > span::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--flipfield_filters-space-12);
+  height: var(--flipfield_filters-space-12);
+  margin-right: var(--flipfield_filters-space-6);
+  border: 1.5px solid currentColor;
+  border-radius: var(--flipfield_filters-radius-sm);
+  vertical-align: -1px;
+  opacity: .6;
+}
+.flipfield_filters-filter--radios .flipfield_filters-choice > span::before {
+  border-radius: 50%;
+}
+.flipfield_filters-choice input:checked + span::before {
+  opacity: 1;
+}
+/* Ticked: a filled box with the tick cut out of it. */
+.flipfield_filters-filter--checkboxes .flipfield_filters-choice input:checked + span::before,
+.flipfield_filters-filter--multiselect .flipfield_filters-choice input:checked + span::before {
+  border: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M3 0h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zm6.4 3.3L5 7.7 2.9 5.6 2 6.5l3 3 5.3-5.3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M3 0h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zm6.4 3.3L5 7.7 2.9 5.6 2 6.5l3 3 5.3-5.3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Picked: a dot inside the circle, the ring of the chip's own background between them. */
+.flipfield_filters-filter--radios .flipfield_filters-choice input:checked + span::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--flipfield_filters-text);
+}
+
+/* Single toggle (yes / no field): a switch before its label, drawn like the settings' own switches. */
+.flipfield_filters-filter--toggle .flipfield_filters-choice > span,
+.flipfield_filters-filter--toggle .flipfield_filters-choice input:checked + span {
+  position: relative;
+  padding: var(--flipfield_filters-space-6) 0 var(--flipfield_filters-space-6) calc(var(--flipfield_filters-space-16) * 2 + var(--flipfield_filters-space-8));
+  border: 0;
+  background: none;
+  color: var(--flipfield_filters-text);
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice > span::before,
+.flipfield_filters-filter--toggle .flipfield_filters-choice > span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-radius: 999px;
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice > span::before {
+  left: 0;
+  width: calc(var(--flipfield_filters-space-16) * 2);
+  height: var(--flipfield_filters-space-18);
+  margin-top: calc(var(--flipfield_filters-space-18) / -2);
+  /* Off: neutral text colour, or a faded track would still read as "on". */
+  background: linear-gradient(45deg, var(--flipfield_filters-medium), var(--flipfield_filters-text) 80%);
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice input:checked + span::before {
+  background: linear-gradient(45deg, var(--flipfield_filters-medium), var(--flipfield_filters-link) 80%);
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice > span::after {
+  left: var(--flipfield_filters-space-2);
+  width: var(--flipfield_filters-space-14);
+  height: var(--flipfield_filters-space-14);
+  margin-top: calc(var(--flipfield_filters-space-14) / -2);
+  background: var(--flipfield_filters-bg);
+  box-shadow: var(--flipfield_filters-shadow-sm);
+  transition: transform var(--flipfield_filters-transition);
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice input:checked + span::after {
+  transform: translateX(var(--flipfield_filters-space-14));
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice input:focus-visible + span {
+  outline: none;
+}
+.flipfield_filters-filter--toggle .flipfield_filters-choice input:focus-visible + span::before {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+
+/* form.: outranks the shop's .woocommerce input[type="search"], whose white field stayed on dark filters. */
+form.flipfield_filters-filters :is(.flipfield_filters-filter--select select, .flipfield_filters-search, .flipfield_filters-range__field input) {
+  box-sizing: border-box;
+  height: auto;
+  min-width: 180px;
+  min-height: 0;
+  margin: 0;
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background-color: var(--flipfield_filters-bg);
+  box-shadow: none;
+  color: var(--flipfield_filters-text);
+  font-family: inherit;
+  font-size: var(--flipfield_filters-font-14);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+form.flipfield_filters-filters :is(.flipfield_filters-filter--select select, .flipfield_filters-search, .flipfield_filters-range__field input):focus {
+  border-color: var(--flipfield_filters-link);
+  outline: none;
+}
+/* Our own arrow: some themes remove the native one (appearance: none) without drawing theirs. */
+.flipfield_filters-filters .flipfield_filters-filter--select select,
+.flipfield_filters-results__bar .flipfield_filters-sort--bar select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: calc(var(--flipfield_filters-space-10) + var(--flipfield_filters-space-18));
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - var(--flipfield_filters-space-16)) 55%, calc(100% - var(--flipfield_filters-space-12)) 55%;
+  background-size: var(--flipfield_filters-space-4) var(--flipfield_filters-space-4);
+  background-repeat: no-repeat;
+}
+
+/* Dropdown of checkboxes (filters/multiselect.php): a button drawn like the dropdowns, its list in a panel below. */
+.flipfield_filters-multiselect {
+  position: relative;
+}
+.flipfield_filters-filters .flipfield_filters-multiselect__button {
+  display: block;
+  box-sizing: border-box;
+  min-width: 180px;
+  max-width: 100%;
+  padding: var(--flipfield_filters-space-6) calc(var(--flipfield_filters-space-10) + var(--flipfield_filters-space-18)) var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-bg) no-repeat;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - var(--flipfield_filters-space-16)) 55%, calc(100% - var(--flipfield_filters-space-12)) 55%;
+  background-size: var(--flipfield_filters-space-4) var(--flipfield_filters-space-4);
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-14);
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color var(--flipfield_filters-transition);
+}
+.flipfield_filters-multiselect__button::-webkit-details-marker {
+  display: none;
+}
+.flipfield_filters-multiselect__button:hover,
+.flipfield_filters-multiselect[open] > .flipfield_filters-multiselect__button {
+  border-color: var(--flipfield_filters-link);
+}
+.flipfield_filters-multiselect__button:focus-visible {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+/* Over what follows (the next row of filters, the items), fading in: no slide. */
+.flipfield_filters-multiselect__panel {
+  position: absolute;
+  top: calc(100% + var(--flipfield_filters-space-4));
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(22em, calc(100vw - 2 * var(--flipfield_filters-gap)));
+  max-height: 20em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--flipfield_filters-space-6);
+  background: var(--flipfield_filters-bg);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  box-shadow: var(--flipfield_filters-shadow-lg);
+  animation: flipfield_filters-fade-in var(--flipfield_filters-transition) ease-out;
+}
+@keyframes flipfield_filters-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Opened near the screen's right edge (frontend.js): under the button's end instead. */
+.flipfield_filters-multiselect.is-end > .flipfield_filters-multiselect__panel {
+  right: 0;
+  left: auto;
+}
+form.flipfield_filters-filters .flipfield_filters-multiselect__find {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--flipfield_filters-space-6);
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-bg);
+  box-shadow: none;
+  color: var(--flipfield_filters-text);
+  font-family: inherit;
+  font-size: var(--flipfield_filters-font-14);
+  line-height: 1.4;
+}
+form.flipfield_filters-filters .flipfield_filters-multiselect__find:focus {
+  border-color: var(--flipfield_filters-link);
+  outline: none;
+}
+.flipfield_filters-multiselect__find[hidden] {
+  display: none;
+}
+/* The values as a list, one per line; a term's children indented under it. */
+.flipfield_filters-multiselect__options,
+.flipfield_filters-multiselect__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-2);
+}
+.flipfield_filters-multiselect .flipfield_filters-choice {
+  display: flex;
+}
+.flipfield_filters-multiselect .flipfield_filters-choice.is-filtered-out {
+  display: none;
+}
+.flipfield_filters-multiselect .flipfield_filters-choice > span {
+  flex: 1;
+  border-color: transparent;
+  white-space: normal;
+}
+.flipfield_filters-multiselect .flipfield_filters-choice[data-depth="1"] > span {
+  padding-left: calc(var(--flipfield_filters-space-14) + var(--flipfield_filters-space-16));
+}
+.flipfield_filters-multiselect .flipfield_filters-choice[data-depth="2"] > span {
+  padding-left: calc(var(--flipfield_filters-space-14) + var(--flipfield_filters-space-16) * 2);
+}
+.flipfield_filters-multiselect__group .flipfield_filters-choice[data-depth="0"] > span {
+  font-weight: 600;
+}
+/* In a list, a picked value keeps the list's colours: its ticked box says it. */
+.flipfield_filters-multiselect .flipfield_filters-choice:hover > span,
+.flipfield_filters-multiselect .flipfield_filters-choice input:checked + span {
+  border-color: transparent;
+  background: var(--flipfield_filters-light);
+  color: var(--flipfield_filters-text);
+}
+
+/* From / to: two compact inputs side by side, with the field's prefix or unit around each. */
+.flipfield_filters-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flipfield_filters-space-8);
+}
+.flipfield_filters-range__end {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-range__label,
+.flipfield_filters-range__affix {
+  font-size: var(--flipfield_filters-font-12);
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-range__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-4);
+}
+.flipfield_filters-filters .flipfield_filters-range__field input {
+  min-width: 0;
+  width: 8.5em;
+}
+.flipfield_filters-filters .flipfield_filters-range__field input[type="date"] {
+  width: auto;
+}
+
+.flipfield_filters-filters__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-14);
+  margin-left: auto;
+}
+/* Every state: themes restyle button:hover or [type="button"]:focus, outranking the bare class. Inside any of the
+   plugin's containers, extensions' panels included. */
+[class*="flipfield_filters"] .flipfield_filters-button:is(*, :hover, :focus, :visited) {
+  height: auto;
+  min-height: 0;
+  padding: var(--flipfield_filters-space-8) var(--flipfield_filters-space-18);
+  border: 1px solid var(--flipfield_filters-link);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: var(--flipfield_filters-link);
+  box-shadow: none;
+  color: var(--flipfield_filters-bg);
+  font-family: inherit;
+  font-size: var(--flipfield_filters-font-14);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transition: opacity var(--flipfield_filters-transition);
+}
+.flipfield_filters-button:hover {
+  opacity: .85;
+}
+/* Same small outlined button as the admin's "Uncheck all". Theme link styles would win over a bare class. */
+.flipfield_filters-grid .flipfield_filters-reset,
+.flipfield_filters-grid .flipfield_filters-reset:is(:focus, :visited) {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: var(--flipfield_filters-space-2) var(--flipfield_filters-space-6);
+  border: 1px solid var(--flipfield_filters-alert);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: transparent;
+  color: var(--flipfield_filters-alert);
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 0;
+  text-decoration: none;
+  transition: var(--flipfield_filters-transition);
+  outline: none;
+}
+.flipfield_filters-grid .flipfield_filters-reset:hover {
+  border-color: var(--flipfield_filters-link);
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-grid .flipfield_filters-reset:focus-visible {
+  box-shadow: 0 0 0 1.5px var(--flipfield_filters-alert);
+}
+.flipfield_filters-grid .flipfield_filters-reset[hidden] {
+  display: none;
+}
+
+/* A narrow column ("Narrow" sidebar, a capped one on a tablet) has no room for two chips side by side; after the panel rules. */
+@container flipfield_filters-filters (max-width: 240px) {
+  :is(.flipfield_filters-grid--filters-left, .flipfield_filters-grid--filters-right, .flipfield_filters-panel--column) :is(.flipfield_filters-filter__options, .flipfield_filters-choice-group:has(.flipfield_filters-choice:not([hidden]) ~ .flipfield_filters-choice:not([hidden]))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Results ──────────────────────────────────────────────────────────── */
+/* The count, and on its right whatever extensions add there (flipfield_filters_results_bar). */
+/* The values picked, each a chip that removes it (parts/active-filters.php). */
+.flipfield_filters-active[hidden] {
+  display: none;
+}
+.flipfield_filters-grid .flipfield_filters-active__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flipfield_filters-grid .flipfield_filters-active__list li {
+  margin: 0;
+}
+/* Theme link styles would win over a bare class. */
+.flipfield_filters-grid .flipfield_filters-active__chip:is(*, :visited) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  padding: var(--flipfield_filters-space-4) var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: color-mix(in srgb, var(--flipfield_filters-medium) 45%, var(--flipfield_filters-bg));
+  color: var(--flipfield_filters-text);
+  font-size: var(--flipfield_filters-font-13);
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color var(--flipfield_filters-transition);
+}
+/* Hovered, wherever the pointer is on it, it says it removes: its cross and its edge turn red. */
+.flipfield_filters-grid .flipfield_filters-active__chip:is(:hover, :focus-visible) {
+  border-color: var(--flipfield_filters-alert);
+}
+.flipfield_filters-active__chip:is(:hover, :focus-visible) .flipfield_filters-active__remove {
+  color: var(--flipfield_filters-alert);
+}
+/* A click focuses the link: no ring for it (a theme's may be thick and coloured), only for the keyboard. */
+.flipfield_filters-grid :is(.flipfield_filters-active__chip, .flipfield_filters-active__clear):focus:not(:focus-visible) {
+  outline: none;
+}
+.flipfield_filters-grid :is(.flipfield_filters-active__chip, .flipfield_filters-active__clear):focus-visible {
+  outline: 2px solid var(--flipfield_filters-link);
+  outline-offset: 2px;
+}
+.flipfield_filters-active__remove {
+  color: var(--flipfield_filters-muted);
+  font-size: var(--flipfield_filters-font-16);
+  line-height: 1;
+  transition: color var(--flipfield_filters-transition);
+}
+/* As tall as a chip, its edge showing on hover only. */
+.flipfield_filters-grid .flipfield_filters-active__clear:is(*, :visited) {
+  display: inline-flex;
+  margin-left: var(--flipfield_filters-space-4);
+  padding: var(--flipfield_filters-space-4) var(--flipfield_filters-space-10);
+  border: 1px solid transparent;
+  border-radius: var(--flipfield_filters-radius-sm);
+  color: var(--flipfield_filters-alert);
+  font-size: var(--flipfield_filters-font-13);
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color var(--flipfield_filters-transition);
+}
+.flipfield_filters-grid .flipfield_filters-active__clear:is(:hover, :focus-visible) {
+  border-color: var(--flipfield_filters-alert);
+}
+.flipfield_filters-results__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flipfield_filters-space-8) var(--flipfield_filters-space-16);
+}
+.flipfield_filters-count {
+  margin: 0;
+  font-size: var(--flipfield_filters-font-13);
+  color: var(--flipfield_filters-muted);
+}
+/* Sort menu beside the count: as quiet as the count, not one of the filters. */
+.flipfield_filters-sort--bar {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-8);
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+/* Scoped: themes and shop pages give bare labels a bottom margin, which lifted it off the menu's centre. */
+.flipfield_filters-sort--bar .flipfield_filters-sort__label {
+  margin: 0;
+  padding: 0;
+  font-size: var(--flipfield_filters-font-13);
+  white-space: nowrap;
+  color: var(--flipfield_filters-muted);
+}
+.flipfield_filters-results__bar .flipfield_filters-sort--bar select {
+  box-sizing: border-box;
+  /* A select is as wide as its longest option: on a phone it shortens instead of running past the grid. */
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  /* Right: room for the arrow drawn by the shared select rule above. */
+  padding: var(--flipfield_filters-space-4) calc(var(--flipfield_filters-space-10) + var(--flipfield_filters-space-18)) var(--flipfield_filters-space-4) var(--flipfield_filters-space-8);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background-color: var(--flipfield_filters-bg);
+  box-shadow: none;
+  color: var(--flipfield_filters-text);
+  font-family: inherit;
+  font-size: var(--flipfield_filters-font-13);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+.flipfield_filters-results__bar .flipfield_filters-sort--bar select:focus {
+  border-color: var(--flipfield_filters-link);
+  outline: none;
+}
+.flipfield_filters-items {
+  --flipfield_filters-item-min: 260px;
+  --flipfield_filters-item-ratio: 3 / 2;
+  /* Positioning context for items fading out of the flow (animator.js). */
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--flipfield_filters-item-min)), 1fr));
+  gap: var(--flipfield_filters-gap);
+}
+/* Never fewer than two columns: on a narrow screen items shrink below their size instead of stacking one per row. */
+.flipfield_filters-items--two-min {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--flipfield_filters-item-min), calc((100% - var(--flipfield_filters-gap)) / 2)), 1fr));
+}
+.flipfield_filters-item {
+  /* Stacking: moving and entering items always paint above the ones fading out (animator.js). */
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.flipfield_filters-item[data-flipfield-filters-leaving] {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.flipfield_filters-grid.is-loading .flipfield_filters-count {
+  opacity: .5;
+  transition: opacity var(--flipfield_filters-transition);
+}
+.flipfield_filters-item__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--flipfield_filters-bg);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--flipfield_filters-transition), transform var(--flipfield_filters-transition);
+}
+.flipfield_filters-item__link:hover {
+  box-shadow: var(--flipfield_filters-shadow-lg);
+  transform: translateY(-2px);
+}
+/* Themes recolour content links (.entry-content a, a:hover…): the card is one big link. */
+.flipfield_filters-items .flipfield_filters-item__link:is(*, :hover, :focus, :visited) {
+  color: inherit;
+}
+/* None of the plugin's links is underlined. !important: some themes underline content links with selectors
+   no class can outrank, e.g. .page:not(.elementor-page) .entry-content a:not(.wp-block-button__link). */
+:is(.flipfield_filters-grid, .flipfield_filters-panel) a {
+  text-decoration: none !important;
+}
+.flipfield_filters-item__media {
+  /* What extensions lay over the picture (flipfield_filters_item_media) is placed against the frame. */
+  position: relative;
+  aspect-ratio: var(--flipfield_filters-item-ratio);
+  overflow: hidden;
+  background: var(--flipfield_filters-medium);
+}
+/* Scoped by the frame: shop pages set img { height: auto } (.woocommerce img), which left the picture top-aligned. */
+.flipfield_filters-item__media .flipfield_filters-item__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.flipfield_filters-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-10);
+  padding: var(--flipfield_filters-space-12) var(--flipfield_filters-space-14) var(--flipfield_filters-space-14);
+  /* Two columns on a phone leave a long word ("Développement") more than the card's width. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.flipfield_filters-items .flipfield_filters-item__title {
+  margin: 0;
+  padding: 0;
+  letter-spacing: normal;
+  text-transform: none;
+  /* Theme (and admin) heading colours would beat the item's own, e.g. dark titles on dark items. */
+  color: inherit;
+  font-size: var(--flipfield_filters-font-19);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.flipfield_filters-items .flipfield_filters-item__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--flipfield_filters-font-12);
+  line-height: 2;
+}
+/* One class only: the label settings below hide one or the other. */
+.flipfield_filters-item__fact :is(dt, dd) {
+  display: inline;
+}
+.flipfield_filters-items .flipfield_filters-item__fact :is(dt, dd) {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+/* Grid setting "show field names" off: values alone, in their bare form where they have one (parts/facts.php). */
+.flipfield_filters-items--no-labels .flipfield_filters-item__fact dt,
+.flipfield_filters-items--no-labels .flipfield_filters-item__values--has-bare,
+.flipfield_filters-items--no-labels .flipfield_filters-item__fact--no-bare,
+.flipfield_filters-item__fact .flipfield_filters-item__bare {
+  display: none;
+}
+.flipfield_filters-items--no-labels .flipfield_filters-item__fact .flipfield_filters-item__bare {
+  display: inline;
+}
+.flipfield_filters-item__fact dt {
+  margin-right: var(--flipfield_filters-space-4);
+  color: var(--flipfield_filters-muted);
+}
+
+/* Grid setting "Image": No image. */
+.flipfield_filters-items--no-image .flipfield_filters-item__media {
+  display: none;
+}
+
+/* ── Text size (grid settings, Items tab) ──────────────────────────────
+   The type scale again, inside the items, times their text size: titles, values and buttons grow or shrink together. */
+.flipfield_filters-items {
+  --flipfield_filters-font-11: calc(max(.6875rem, 11px) * var(--flipfield_filters-text-scale, 1));
+  --flipfield_filters-font-12: calc(max(.75rem, 12px) * var(--flipfield_filters-text-scale, 1));
+  --flipfield_filters-font-13: calc(max(.8125rem, 13px) * var(--flipfield_filters-text-scale, 1));
+  --flipfield_filters-font-14: calc(max(.875rem, 14px) * var(--flipfield_filters-text-scale, 1));
+  --flipfield_filters-font-16: calc(max(1rem, 16px) * var(--flipfield_filters-text-scale, 1));
+  --flipfield_filters-font-19: calc(max(1.1875rem, 19px) * var(--flipfield_filters-text-scale, 1));
+}
+.flipfield_filters-items--text-small { --flipfield_filters-text-scale: .9; }
+.flipfield_filters-items--text-large { --flipfield_filters-text-scale: 1.15; }
+
+/* Filters' text size (Filters tab): its type scale and spacing again, times the size picked, so boxes, switches and
+   fields grow with their words. Medium keeps the palette's own. */
+:is(.flipfield_filters-filters--text-small, .flipfield_filters-filters--text-large) {
+  --flipfield_filters-font-11: calc(max(.6875rem, 11px) * var(--flipfield_filters-text-scale));
+  --flipfield_filters-font-12: calc(max(.75rem, 12px) * var(--flipfield_filters-text-scale));
+  --flipfield_filters-font-13: calc(max(.8125rem, 13px) * var(--flipfield_filters-text-scale));
+  --flipfield_filters-font-14: calc(max(.875rem, 14px) * var(--flipfield_filters-text-scale));
+  --flipfield_filters-font-16: calc(max(1rem, 16px) * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-2: calc(2px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-4: calc(4px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-6: calc(6px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-8: calc(8px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-10: calc(10px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-12: calc(12px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-14: calc(14px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-16: calc(16px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-18: calc(18px * var(--flipfield_filters-text-scale));
+  --flipfield_filters-space-24: calc(24px * var(--flipfield_filters-text-scale));
+}
+.flipfield_filters-filters--text-small { --flipfield_filters-text-scale: .9; }
+.flipfield_filters-filters--text-large { --flipfield_filters-text-scale: 1.15; }
+
+/* ── Item sizes and image ratios (grid settings, Items tab) ───────────── */
+.flipfield_filters-items--small { --flipfield_filters-item-min: 200px; }
+.flipfield_filters-items--large { --flipfield_filters-item-min: 340px; }
+/* Image beside the text: each item needs more width for the same text column. */
+.flipfield_filters-items--horizontal { --flipfield_filters-item-min: 420px; }
+.flipfield_filters-items--horizontal.flipfield_filters-items--small { --flipfield_filters-item-min: 340px; }
+.flipfield_filters-items--horizontal.flipfield_filters-items--large { --flipfield_filters-item-min: 520px; }
+.flipfield_filters-items--wide { --flipfield_filters-item-ratio: 16 / 9; }
+.flipfield_filters-items--square { --flipfield_filters-item-ratio: 1 / 1; }
+.flipfield_filters-items--portrait { --flipfield_filters-item-ratio: 4 / 5; }
+
+/* ── Dark option (any style): light text on the palette's text colour ─── */
+.flipfield_filters-items--dark .flipfield_filters-item__link {
+  --flipfield_filters-dark-text: var(--flipfield_filters-bg);
+  --flipfield_filters-dark-bg: var(--flipfield_filters-text);
+  border: 0;
+  background: var(--flipfield_filters-dark-bg);
+}
+/* As specific as the links' "inherit" (which keeps themes' link colours off items), or the text stays dark. */
+.flipfield_filters-items.flipfield_filters-items--dark .flipfield_filters-item__link:is(*, :hover, :focus, :visited) {
+  color: var(--flipfield_filters-dark-text);
+}
+/* The text's palette swapped too, so what is drawn with it (stars, secondary lines) turns light as well; the picture
+   and what sits on it (a date, a badge) keep theirs. */
+.flipfield_filters-items--dark .flipfield_filters-item__link > :not(.flipfield_filters-item__media) {
+  --flipfield_filters-text: var(--flipfield_filters-dark-text);
+  --flipfield_filters-bg: var(--flipfield_filters-dark-bg);
+  --flipfield_filters-muted: color-mix(in srgb, var(--flipfield_filters-text) 75%, var(--flipfield_filters-bg));
+  /* Borders and unearned stars: the light border colour would read as white here. */
+  --flipfield_filters-medium: color-mix(in srgb, var(--flipfield_filters-text) 30%, var(--flipfield_filters-bg));
+}
+/* The light placeholder would glare on a dark item; a slightly lighter shade of it instead. */
+.flipfield_filters-items--dark .flipfield_filters-item__media--empty {
+  background: color-mix(in srgb, var(--flipfield_filters-dark-text) 12%, var(--flipfield_filters-dark-bg));
+}
+.flipfield_filters-items--dark .flipfield_filters-item__fact dt {
+  color: inherit;
+  opacity: .7;
+}
+
+/* ── Horizontal: image on the left, text on the right ─────────────────── */
+.flipfield_filters-items--horizontal .flipfield_filters-item__link {
+  flex-direction: row;
+}
+/* The card's full height, cropped as a cover: its format is the least height, a taller text stretches it. */
+.flipfield_filters-items--horizontal .flipfield_filters-item__media {
+  flex: 0 0 40%;
+  align-self: stretch;
+}
+.flipfield_filters-items--horizontal .flipfield_filters-item__body {
+  flex: 1;
+  min-width: 0;
+}
+/* A card too narrow for a picture beside its text (two columns on a phone) stacks them, as the Classic style; below
+   the small size's 340px, so the Items tab's preview (an item at its least width) never shows a stacked card. */
+.flipfield_filters-items--horizontal .flipfield_filters-item {
+  container: flipfield_filters-item / inline-size;
+}
+@container flipfield_filters-item (max-width: 320px) {
+  .flipfield_filters-items--horizontal .flipfield_filters-item__link {
+    flex-direction: column;
+  }
+  .flipfield_filters-items--horizontal .flipfield_filters-item__media {
+    flex: none;
+    align-self: stretch;
+  }
+  .flipfield_filters-items--horizontal .flipfield_filters-item__actions {
+    margin-left: 0;
+    max-width: 100%;
+  }
+}
+
+/* ── Minimal: text only ───────────────────────────────────────────────── */
+.flipfield_filters-items--minimal .flipfield_filters-item__body {
+  padding: var(--flipfield_filters-space-14) var(--flipfield_filters-space-16);
+}
+
+.flipfield_filters-empty,
+.flipfield_filters-notice {
+  margin: 0;
+  padding: var(--flipfield_filters-gap);
+  border: 1px dashed var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  text-align: center;
+  color: var(--flipfield_filters-muted);
+}
+
+/* ── Pagination ───────────────────────────────────────────────────────── */
+.flipfield_filters-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--flipfield_filters-space-6);
+}
+.flipfield_filters-pagination .page-numbers:is(*, :hover, :focus, :visited) {
+  box-shadow: none;
+}
+.flipfield_filters-pagination .page-numbers {
+  min-width: 36px;
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius-sm);
+  color: var(--flipfield_filters-text);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--flipfield_filters-transition);
+}
+.flipfield_filters-pagination a.page-numbers:hover {
+  border-color: var(--flipfield_filters-link);
+}
+.flipfield_filters-pagination .page-numbers.current {
+  background: var(--flipfield_filters-text);
+  border-color: var(--flipfield_filters-text);
+  color: var(--flipfield_filters-bg);
+}
+.flipfield_filters-pagination .page-numbers.dots {
+  border-color: transparent;
+}
+/* "Page [42] GO", set apart from the links: the word before the field says what it is. The field wears the page
+   links' box, themes styling inputs their own way. */
+.flipfield_filters-pagination__jump {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  margin: 0 0 0 var(--flipfield_filters-space-16);
+}
+.flipfield_filters-pagination__jump-label {
+  display: flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  margin: 0;
+  color: var(--flipfield_filters-muted);
+  white-space: nowrap;
+}
+.flipfield_filters-pagination__jump .page-numbers {
+  margin: 0;
+  background: var(--flipfield_filters-bg);
+  color: var(--flipfield_filters-text);
+  font: inherit;
+  line-height: inherit;
+}
+.flipfield_filters-pagination__jump input.page-numbers {
+  width: 4em;
+  min-height: 0;
+  padding-right: var(--flipfield_filters-space-6);
+  padding-left: var(--flipfield_filters-space-6);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+/* A bold word, no box: it reads as the field's action, not as one more page. */
+.flipfield_filters-pagination__go:is(*, :hover, :focus) {
+  margin: 0;
+  padding: var(--flipfield_filters-space-6) var(--flipfield_filters-space-4);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--flipfield_filters-text);
+  font: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.flipfield_filters-pagination__go:hover {
+  color: var(--flipfield_filters-link);
+}
+.flipfield_filters-pagination__jump input.page-numbers::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.flipfield_filters-pagination__jump :is(input, button).page-numbers:is(:hover, :focus) {
+  border-color: var(--flipfield_filters-link);
+}
+.flipfield_filters-pagination__jump button.page-numbers {
+  cursor: pointer;
+}
+
+a.flipfield_filters-load-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--flipfield_filters-space-6);
+  color: var(--flipfield_filters-bg);
+  text-decoration: none;
+}
+.flipfield_filters-load-more__count {
+  font-size: var(--flipfield_filters-font-12);
+  font-weight: 400;
+  opacity: .8;
+}
+/* A second click while the next page loads would ask for the same page twice. */
+.flipfield_filters-grid.is-loading .flipfield_filters-load-more {
+  opacity: .6;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipfield_filters-item__link,
+  .flipfield_filters-choice > span,
+  .flipfield_filters-multiselect__button {
+    transition: none;
+  }
+  .flipfield_filters-multiselect__panel {
+    animation: none;
+  }
+}
+
+/* ── Full preview page (Preview, templates/preview-page.php) ────────────── */
+/* The Filters tab's preview (parts/preview-item.php): an item as a picture and two lines of text, in the items'
+   colours (Colours tab): its shapes are a tint of their text colour, so they show on any background. */
+.flipfield_filters-item--placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--flipfield_filters-space-8);
+  padding: var(--flipfield_filters-space-10);
+  border: 1px solid var(--flipfield_filters-medium);
+  border-radius: var(--flipfield_filters-radius);
+  background: var(--flipfield_filters-bg);
+}
+.flipfield_filters-item__shape {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: color-mix(in srgb, var(--flipfield_filters-text) 12%, transparent);
+}
+.flipfield_filters-item__line {
+  width: 80%;
+  height: var(--flipfield_filters-space-10);
+  border-radius: var(--flipfield_filters-radius-sm);
+  background: color-mix(in srgb, var(--flipfield_filters-text) 20%, transparent);
+}
+.flipfield_filters-item__line--short {
+  width: 50%;
+}
+/* body.: outranks a theme's own background for the home URL the preview loads from (Astra's blog background), which
+   is not what a page shows under its grid. */
+body.flipfield_filters-preview-page {
+  margin: 0;
+  background: var(--flipfield_filters-bg);
+}
+/* The Filters tab's preview on a dark site: the palette's darkest colour, dark enough for the automatic dark mode. */
+body.flipfield_filters-preview-page--dark {
+  background: var(--flipfield_filters-text);
+}
+.flipfield_filters-preview-page__main {
+  padding: var(--flipfield_filters-space-24);
+}
+/* The Items tab's item preview: the item alone, filling the frame, not a link to follow. */
+.flipfield_filters-preview-page--item .flipfield_filters-preview-page__main {
+  margin: 0;
+  padding: 0;
+}
+/* At the item's minimum width, top left: the Items tab shows that corner of a screen-wide frame. */
+.flipfield_filters-preview-page--item .flipfield_filters-items {
+  grid-template-columns: var(--flipfield_filters-item-min);
+  pointer-events: none;
+}

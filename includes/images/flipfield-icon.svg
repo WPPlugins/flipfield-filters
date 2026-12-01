@@ -1,0 +1,19 @@
+<svg class="flipfield_filters-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42.52 42.52" aria-hidden="true" focusable="false">
+  <rect class="flipfield_filters-icon__text" x="28.41" y="10.77" width="12.18" height="10.04" rx="1.62" ry="1.62" transform="translate(50.28 -18.71) rotate(90)"/>
+  <rect class="flipfield_filters-icon__text" x="13.97" y="13.62" width="17.88" height="10.04" rx="1.62" ry="1.62" transform="translate(41.55 -4.27) rotate(90)"/>
+  <rect class="flipfield_filters-icon__link" x="2.76" y="9.94" width="13.83" height="13.35" rx="1.62" ry="1.62" transform="translate(26.29 6.93) rotate(90)"/>
+  <rect class="flipfield_filters-icon__text" x="25.96" y="27.46" width="17.08" height="10.04" rx="1.62" ry="1.62" transform="translate(66.97 -2.02) rotate(90)"/>
+  <rect class="flipfield_filters-icon__alert" x="17.23" y="30.31" width="11.37" height="10.04" rx="1.62" ry="1.62" transform="translate(58.24 12.42) rotate(90)"/>
+  <rect class="flipfield_filters-icon__text" x="1.96" y="26.63" width="15.43" height="13.35" rx="1.62" ry="1.62" transform="translate(42.98 23.62) rotate(90)"/>
+  <g>
+    <polygon class="flipfield_filters-icon__text" points="3 7.52 4.36 7.52 4.36 5.19 6.31 5.19 6.31 3.83 4.36 3.83 4.36 2.86 6.79 2.86 6.79 1.5 3 1.5 3 7.52"/>
+    <polygon class="flipfield_filters-icon__text" points="8.67 1.5 7.31 1.5 7.31 7.52 11.14 7.52 11.14 6.23 8.67 6.23 8.67 1.5"/>
+    <rect class="flipfield_filters-icon__text" x="11.62" y="1.5" width="1.36" height="6.02"/>
+    <path class="flipfield_filters-icon__text" d="M17.87,1.9c-.24-.19-.54-.31-.9-.37-.08-.01-.17-.02-.27-.03-.1,0-.17,0-.23,0h-2.56v6.02h1.36v-1.95h1.2c.06,0,.13,0,.23,0,.1,0,.19-.01.27-.03.36-.06.67-.18.9-.37.24-.19.42-.43.53-.71.11-.28.17-.59.17-.93s-.06-.65-.17-.93c-.11-.28-.29-.52-.53-.71ZM15.26,2.79h1.15c.05,0,.11,0,.17,0,.06,0,.11.01.16.03.12.03.21.09.27.16.07.08.11.16.14.26.03.1.04.2.04.29s-.01.19-.04.29c-.03.1-.07.18-.14.26-.06.07-.15.12-.27.16-.05.01-.1.02-.16.03-.06,0-.12,0-.17,0h-1.15v-1.5Z"/>
+    <polygon class="flipfield_filters-icon__text" points="19.09 7.52 20.45 7.52 20.45 5.19 22.39 5.19 22.39 3.83 20.45 3.83 20.45 2.86 22.87 2.86 22.87 1.5 19.09 1.5 19.09 7.52"/>
+    <rect class="flipfield_filters-icon__text" x="23.39" y="1.5" width="1.36" height="6.02"/>
+    <polygon class="flipfield_filters-icon__text" points="25.68 7.52 29.7 7.52 29.7 6.23 27.04 6.23 27.04 5.03 29.22 5.03 29.22 3.74 27.04 3.74 27.04 2.79 29.7 2.79 29.7 1.5 25.68 1.5 25.68 7.52"/>
+    <polygon class="flipfield_filters-icon__text" points="31.82 1.5 30.46 1.5 30.46 7.52 34.29 7.52 34.29 6.23 31.82 6.23 31.82 1.5"/>
+    <path class="flipfield_filters-icon__text" d="M39.41,3.11c-.18-.43-.44-.79-.77-1.07-.34-.28-.76-.45-1.25-.51-.14-.02-.28-.03-.42-.03-.14,0-.24,0-.28,0h-2v6.02h2s.14,0,.28,0c.15,0,.29-.01.42-.03.49-.06.91-.23,1.25-.51.34-.28.6-.64.77-1.07.17-.42.26-.89.26-1.4s-.09-.97-.26-1.4ZM36.07,2.8h.62c.07,0,.17,0,.29,0,.12,0,.22.01.31.03.21.04.39.14.53.3.15.16.26.37.33.6.08.24.11.5.11.78s-.04.51-.11.76c-.07.24-.18.44-.32.61-.14.16-.31.26-.53.31-.09.02-.19.03-.31.03-.12,0-.21,0-.29,0h-.62v-3.42Z"/>
+  </g>
+</svg>

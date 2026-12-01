@@ -1,0 +1,50 @@
+/* Single source of truth for every colour and shared UI token, admin and front end alike.
+   Shadows and tints are derived from these colours with color-mix(), never new colours. */
+:root {
+  --flipfield_filters-alert:  #E04F39;
+  --flipfield_filters-light:  #f9fafb;
+  --flipfield_filters-text:   #344054;
+  --flipfield_filters-link:   #0783be;
+  --flipfield_filters-medium: #d8ebf5;
+  --flipfield_filters-bg:     #ffffff;
+  /* Confirmations only (toasts), the same green as the sister plugin's. */
+  --flipfield_filters-success: #46b450;
+
+  /* 75%: secondary text still reads (4.5:1) on the light panels and on dark ones. */
+  --flipfield_filters-muted:  color-mix(in srgb, var(--flipfield_filters-text) 75%, var(--flipfield_filters-bg));
+
+  --flipfield_filters-radius:    8px;
+  --flipfield_filters-radius-sm: 4px;
+  --flipfield_filters-gap:       20px;
+
+  /* Spacing scale: every padding/margin/gap uses one of these. */
+  --flipfield_filters-space-2:  2px;
+  --flipfield_filters-space-4:  4px;
+  --flipfield_filters-space-6:  6px;
+  --flipfield_filters-space-8:  8px;
+  --flipfield_filters-space-10: 10px;
+  --flipfield_filters-space-12: 12px;
+  --flipfield_filters-space-14: 14px;
+  --flipfield_filters-space-16: 16px;
+  --flipfield_filters-space-18: 18px;
+  --flipfield_filters-space-24: 24px;
+  /* Type scale in rem, so it follows the visitor's browser text size; never below its pixel size, since some
+     themes shrink the root (html at 62.5%, smaller on phones) and rem alone would make the UI tiny. */
+  --flipfield_filters-font-11: max(.6875rem, 11px);
+  --flipfield_filters-font-12: max(.75rem, 12px);
+  --flipfield_filters-font-13: max(.8125rem, 13px);
+  --flipfield_filters-font-14: max(.875rem, 14px);
+  --flipfield_filters-font-16: max(1rem, 16px);
+  --flipfield_filters-font-19: max(1.1875rem, 19px);
+
+  /* Admin bar height plus breathing room, for fixed admin toasts. */
+  --flipfield_filters-toast-top: 52px;
+
+  --flipfield_filters-shadow-sm: 0 1px 3px color-mix(in srgb, var(--flipfield_filters-text) 12%, transparent);
+  --flipfield_filters-shadow-md: 2px 4px 6px color-mix(in srgb, var(--flipfield_filters-text) 14%, transparent);
+  --flipfield_filters-shadow-lg: 0 4px 16px color-mix(in srgb, var(--flipfield_filters-text) 22%, transparent);
+
+  /* Hover/focus state changes only; layout animations get their own timings. */
+  --flipfield_filters-transition: .2s;
+  --flipfield_filters-transition-slow: .35s;
+}

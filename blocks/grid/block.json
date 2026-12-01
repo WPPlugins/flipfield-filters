@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "flipfield-filters/grid",
+	"version": "0.6.0",
+	"title": "Flipfield grid",
+	"category": "widgets",
+	"icon": "grid-view",
+	"description": "A filterable, animated grid created in Flipfield Filters.",
+	"keywords": [ "filter", "grid", "acf" ],
+	"textdomain": "flipfield-filters",
+	"attributes": {
+		"grid": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./editor.css",
+	"style": "flipfield-filters-frontend",
+	"render": "file:./render.php"
+}
